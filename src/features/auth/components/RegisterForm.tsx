@@ -92,6 +92,7 @@ export function RegisterForm() {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -107,6 +108,17 @@ export function RegisterForm() {
 
   // React Compiler ile uyumlu abonelik için watch() yerine useWatch() kullanılır
   const selectedRole = useWatch({ control, name: "role" });
+
+  useEffect(() => {
+    // Next.js 16 `cacheComponents` (<Activity mode="hidden">) gizlenen rota ağacını bellekte tutar;
+    // çıkış sonrası /register'a dönüldüğünde önceki girdilerin görünmemesi için form sıfırlanır.
+    return () => {
+      reset();
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      setFormError(null);
+    };
+  }, [reset]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -126,6 +138,10 @@ export function RegisterForm() {
         role: values.role,
         ...(normalizedPhone ? { phoneNumber: normalizedPhone } : {}),
       });
+
+      reset();
+      setShowPassword(false);
+      setShowConfirmPassword(false);
 
       showToast({
         variant: "success",

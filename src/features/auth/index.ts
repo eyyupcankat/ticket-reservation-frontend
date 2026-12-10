@@ -20,8 +20,10 @@ export {
 export { AppNavbar } from "./components/AppNavbar";
 export { AuthProvider, type AuthProviderProps } from "./components/AuthProvider";
 export { LoginForm } from "./components/LoginForm";
+export { ProfileView } from "./components/ProfileView";
 export { RegisterForm } from "./components/RegisterForm";
 export { RoleGuard, type RoleGuardProps } from "./components/RoleGuard";
+export { SecuritySessionsCard } from "./components/SecuritySessionsCard";
 export {
   AUTH_ME_QUERY_KEY,
   useAuth,
@@ -29,6 +31,8 @@ export {
 } from "./hooks/useAuth";
 export {
   useLoginMutation,
+  useLogout,
+  useLogoutAll,
   useRegisterMutation,
 } from "./hooks/useAuthMutations";
 export { buildLoginRedirectUrl, sanitizeNextPath } from "./lib/redirect";

@@ -18,6 +18,7 @@ import { cn } from "@/shared/lib/cn";
 import type { Role } from "@/shared/types";
 import { useAuth } from "../hooks/useAuth";
 import { buildLoginRedirectUrl } from "../lib/redirect";
+import { useAuthStore } from "../store/authStore";
 
 export interface RoleGuardProps {
   /**
@@ -49,17 +50,21 @@ export function RoleGuard({
   loadingLabel = "Oturum bilgileri doğrulanıyor...",
 }: RoleGuardProps) {
   const { user, status, hasRole } = useAuth();
+  const suppressAuthRedirect = useAuthStore(
+    (state) => state.suppressAuthRedirect,
+  );
   const router = useRouter();
   const pathname = usePathname() ?? "/";
 
   useEffect(() => {
-    if (status !== "unauthenticated") {
+    // Kasıtlı çıkış (/profile -> /login) sırasında ?next=%2Fprofile yarış yönlendirmesini bastır
+    if (status !== "unauthenticated" || suppressAuthRedirect) {
       return;
     }
 
     const search = typeof window !== "undefined" ? window.location.search : "";
     router.replace(buildLoginRedirectUrl(pathname, search));
-  }, [pathname, router, status]);
+  }, [pathname, router, status, suppressAuthRedirect]);
 
   if (status === "hydrating") {
     return (

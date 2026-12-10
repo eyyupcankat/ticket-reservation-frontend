@@ -58,5 +58,28 @@ describe("authStore (Minimal İstemci Oturum Durumu)", () => {
     expect(storage.getRefreshToken()).toBeNull();
     expect(store.getState().isHydrated).toBe(true);
     expect(store.getState().hasSessionToken).toBe(false);
+    expect(store.getState().suppressAuthRedirect).toBe(false);
+  });
+
+  it("clearSession({ suppressRedirect: true }) yönlendirme bastırma bayrağını açar ve reset/markAuthenticated sıfırlar", () => {
+    const storage = createMemoryTokenStorage({
+      accessToken: "access-123",
+      refreshToken: "refresh-123",
+    });
+    const store = createAuthStore(storage);
+
+    store.getState().clearSession({ suppressRedirect: true });
+    expect(store.getState().hasSessionToken).toBe(false);
+    expect(store.getState().suppressAuthRedirect).toBe(true);
+
+    store.getState().resetAuthRedirectSuppression();
+    expect(store.getState().suppressAuthRedirect).toBe(false);
+
+    store.getState().clearSession({ suppressRedirect: true });
+    store.getState().markAuthenticated({
+      accessToken: "fresh-access",
+      refreshToken: "fresh-refresh",
+    });
+    expect(store.getState().suppressAuthRedirect).toBe(false);
   });
 });

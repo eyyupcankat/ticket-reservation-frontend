@@ -20,12 +20,19 @@ export interface AuthStoreState {
   isHydrated: boolean;
   /** Depoda geçerli olabilecek en az bir oturum token'ının (`accessToken` veya `refreshToken`) varlığı */
   hasSessionToken: boolean;
+  /**
+   * Kasıtlı çıkış (`logout` / `logout-all`) sırasında `RoleGuard` tarafından tetiklenen
+   * `/login?next=...` yarış yönlendirmesini geçici olarak bastırır; temiz `/login` geçişini korur.
+   */
+  suppressAuthRedirect: boolean;
   /** Mount anında `TokenStorage` üzerinden oturum varlığını tek seferlik senkron okur */
   hydrateFromStorage: () => void;
   /** Login/Register sonrası token'ları kaydeder ve istemci oturum bayrağını açar */
   markAuthenticated: (tokens: AuthTokens) => void;
   /** Çıkış, 401/403 veya refresh hatasında token'ları temizler ve oturumu kapatır */
-  clearSession: () => void;
+  clearSession: (options?: { suppressRedirect?: boolean }) => void;
+  /** Rota değişiminden sonra `suppressAuthRedirect` bayrağını güvenli varsayılanına sıfırlar */
+  resetAuthRedirectSuppression: () => void;
   /** Yalnızca test izolasyonu için store'u ilk (`isHydrated: false`) durumuna döndürür */
   resetForTests: () => void;
 }
@@ -48,6 +55,7 @@ export function createAuthStore(
   return create<AuthStoreState>((set) => ({
     isHydrated: false,
     hasSessionToken: false,
+    suppressAuthRedirect: false,
 
     hydrateFromStorage: () => {
       const hasToken = Boolean(
@@ -64,14 +72,22 @@ export function createAuthStore(
       set({
         isHydrated: true,
         hasSessionToken: true,
+        suppressAuthRedirect: false,
       });
     },
 
-    clearSession: () => {
+    clearSession: (options) => {
       tokenStorage.clearTokens();
       set({
         isHydrated: true,
         hasSessionToken: false,
+        suppressAuthRedirect: Boolean(options?.suppressRedirect),
+      });
+    },
+
+    resetAuthRedirectSuppression: () => {
+      set({
+        suppressAuthRedirect: false,
       });
     },
 
@@ -80,6 +96,7 @@ export function createAuthStore(
       set({
         isHydrated: false,
         hasSessionToken: false,
+        suppressAuthRedirect: false,
       });
     },
   }));

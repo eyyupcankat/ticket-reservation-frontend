@@ -285,4 +285,36 @@ describe("LoginForm (MSW & RTL Entegrasyon Testleri)", () => {
       expect(mockReplace).toHaveBeenCalledWith("/profile");
     });
   });
+
+  it("başarılı giriş sonrası hassas alanları (e-posta, şifre ve şifre görünürlüğü) temizler", async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.post(`${TEST_API_BASE_URL}/api/v1/auth/login`, () =>
+        HttpResponse.json(wrapControllerResponse(SAMPLE_AUTH_RESPONSE), {
+          status: 200,
+        }),
+      ),
+    );
+
+    renderLoginForm();
+
+    const emailInput = screen.getByLabelText(/E-posta/i);
+    const passwordInput = screen.getByLabelText(/^Şifre\s*\*?$/i);
+
+    await user.type(emailInput, "taraftar@superlig.test");
+    await user.type(passwordInput, "Password123!");
+    await user.click(screen.getByRole("button", { name: "Şifreyi göster" }));
+    expect(passwordInput).toHaveAttribute("type", "text");
+
+    await user.click(screen.getByRole("button", { name: "Giriş Yap" }));
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/");
+    });
+
+    expect(emailInput).toHaveValue("");
+    expect(passwordInput).toHaveValue("");
+    expect(passwordInput).toHaveAttribute("type", "password");
+  });
 });

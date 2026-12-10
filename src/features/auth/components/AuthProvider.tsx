@@ -40,7 +40,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const hasHandledFailureRef = useRef(false);
 
   useEffect(() => {
-    pathnameRef.current = pathname;
+    if (pathnameRef.current !== pathname) {
+      // Kasıtlı çıkış sonrası yeni rotaya geçildiğinde yönlendirme bastırma kilidini sıfırla
+      useAuthStore.getState().resetAuthRedirectSuppression();
+      pathnameRef.current = pathname;
+    }
   }, [pathname]);
 
   useEffect(() => {

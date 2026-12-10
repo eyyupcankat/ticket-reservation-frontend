@@ -2,9 +2,10 @@
 
 import { Navbar } from "@/shared/components/layout";
 import { useAuth } from "../hooks/useAuth";
+import { useLogout } from "../hooks/useAuthMutations";
 
 /**
- * `Navbar` bileşenini aktif oturum (`useAuth`) verisine bağlayan ince Client sarmalayıcısı.
+ * `Navbar` bileşenini aktif oturum (`useAuth`) ve çıkış mutasyonuna (`useLogout`) bağlayan ince Client sarmalayıcısı.
  *
  * Neden `Navbar` yerine ayrı bir `AppNavbar` sarmalayıcısı var?
  * - `src/app/layout.tsx` kök düzeninin Server Component olarak kalmasını sağlar.
@@ -15,11 +16,14 @@ import { useAuth } from "../hooks/useAuth";
  */
 export function AppNavbar() {
   const { user, isHydrating } = useAuth();
+  const logoutMutation = useLogout();
 
   return (
     <Navbar
       user={user ? { name: user.name, role: user.role } : null}
       isAuthLoading={isHydrating}
+      onLogout={() => logoutMutation.mutate()}
+      isLoggingOut={logoutMutation.isPending}
     />
   );
 }

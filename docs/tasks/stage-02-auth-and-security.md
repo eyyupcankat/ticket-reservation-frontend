@@ -55,13 +55,13 @@ Aşama 1'de kurulan `httpClient` (Single-Flight JWT Refresh), `defaultTokenStora
 ---
 
 ### Görev 2.3: Tek Cihaz & Global Çıkış (`logout` & `logout-all`)
-- [ ] 1. **Çıkış Mutasyon Hook'ları (`useLogout`, `useLogoutAll`):**
+- [x] 1. **Çıkış Mutasyon Hook'ları (`useLogout`, `useLogoutAll`):**
   - `useLogout`: `POST /api/v1/auth/logout` çağrısına aktif `refreshToken` gövdesini gönderir; backend hata verse dahi (ağ kopması/süresi dolmuş token) `finally` aşamasında yerel token'ları ve query cache'i fail-secure temizler.
   - `useLogoutAll`: `POST /api/v1/auth/logout-all` ile tüm cihazlardaki oturumları sonlandırır, yerel oturumu temizler ve `/login`'e yönlendirir.
-- [ ] 2. **UI Entegrasyonu:**
+- [x] 2. **UI Entegrasyonu:**
   - `Navbar` kullanıcı menüsünde güvenli "Çıkış Yap" aksiyonu.
   - `/profile` Güvenlik bölümünde onay `Modal`'lı "Tüm Cihazlardan Çıkış Yap" aksiyonu.
-- [ ] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `logout` isteğinin `{ refreshToken }` gövdesiyle gittiği, sunucu hatasında bile yerel oturumun temizlendiği ve `logout-all` onay modalı akışı testleri.
 
 ---

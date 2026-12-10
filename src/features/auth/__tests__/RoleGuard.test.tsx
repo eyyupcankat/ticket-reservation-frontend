@@ -188,4 +188,25 @@ describe("RoleGuard (UX Rol Koruyucu)", () => {
       await screen.findByText("Kullanıcı Profil İçeriği"),
     ).toBeInTheDocument();
   });
+
+  it("kasıtlı çıkış sırasında (suppressAuthRedirect=true) ?next=... yarış yönlendirmesini tetiklemez", async () => {
+    mockPathname = "/profile";
+    useAuthStore.getState().clearSession({ suppressRedirect: true });
+
+    renderWithQuery(
+      <RoleGuard>
+        <p>Kullanıcı Profil İçeriği</p>
+      </RoleGuard>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Giriş sayfasına yönlendiriliyorsunuz...", {
+          selector: "p",
+        }),
+      ).toBeInTheDocument();
+    });
+
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
 });

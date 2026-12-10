@@ -262,4 +262,47 @@ describe("RegisterForm (MSW & RTL Entegrasyon Testleri)", () => {
       "true",
     );
   });
+
+  it("başarılı kayıt sonrası Ad Soyad, E-posta, Şifre ve Şifre Tekrarı alanlarını temizler", async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.post(`${TEST_API_BASE_URL}/api/v1/auth/register`, () =>
+        HttpResponse.json(
+          wrapControllerResponse(
+            createAuthResponse("USER", "Ali Taraftar"),
+            201,
+          ),
+          { status: 201 },
+        ),
+      ),
+    );
+
+    renderRegisterForm();
+
+    const nameInput = screen.getByLabelText(/Ad Soyad/i);
+    const emailInput = screen.getByLabelText(/E-posta/i);
+    const passwordInput = screen.getByLabelText(/^Şifre\s*\*?$/i, {
+      selector: "input",
+    });
+    const confirmPasswordInput = screen.getByLabelText(
+      /^Şifre Tekrarı\s*\*?$/i,
+      { selector: "input" },
+    );
+
+    await user.type(nameInput, "Ali Taraftar");
+    await user.type(emailInput, "yeni@superlig.test");
+    await user.type(passwordInput, "Password123");
+    await user.type(confirmPasswordInput, "Password123");
+    await user.click(screen.getByRole("button", { name: "Hesap Oluştur" }));
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/");
+    });
+
+    expect(nameInput).toHaveValue("");
+    expect(emailInput).toHaveValue("");
+    expect(passwordInput).toHaveValue("");
+    expect(confirmPasswordInput).toHaveValue("");
+  });
 });

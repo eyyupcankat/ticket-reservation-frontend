@@ -33,12 +33,13 @@ describe("queryClient retry politikası", () => {
     expect(shouldRetryQuery(1, networkError)).toBe(false);
   });
 
-  it("createAppQueryClient varsayılan staleTime ve mutation retry=false ayarlarını uygular", () => {
+  it("createAppQueryClient varsayılan staleTime, mutation retry=false ve networkMode=always ayarlarını uygular", () => {
     const client = createAppQueryClient();
     const defaults = client.getDefaultOptions();
 
     expect(defaults.queries?.staleTime).toBe(30_000);
     expect(defaults.queries?.refetchOnWindowFocus).toBe(false);
     expect(defaults.mutations?.retry).toBe(false);
+    expect(defaults.mutations?.networkMode).toBe("always");
   });
 });

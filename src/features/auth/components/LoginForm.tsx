@@ -48,6 +48,7 @@ export function LoginForm() {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -56,6 +57,17 @@ export function LoginForm() {
       password: "",
     },
   });
+
+  useEffect(() => {
+    // Next.js 16 `cacheComponents` (<Activity mode="hidden">) gizlenen rota ağacını bellekte tutar;
+    // çıkış sonrası /login'e dönüldüğünde önceki kullanıcının e-posta/şifresinin görünmemesi için
+    // rota gizlenirken veya unmount olurken hassas form durumu sıfırlanır.
+    return () => {
+      reset({ email: "", password: "" });
+      setShowPassword(false);
+      setFormError(null);
+    };
+  }, [reset]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -68,6 +80,8 @@ export function LoginForm() {
 
     try {
       const response = await loginMutation.mutateAsync(values);
+      reset({ email: "", password: "" });
+      setShowPassword(false);
       showToast({
         variant: "success",
         title: "Giriş Başarılı",
