@@ -36,14 +36,14 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
 ---
 
 ### Görev 1.2: Feature-Based Klasör İskeleti & Atomik UI Bileşenleri (`src/shared/components/ui`)
-- [ ] 1. **Dizin İskeleti:**
+- [x] 1. **Dizin İskeleti:**
   - `src/shared/{api,components/ui,components/layout,hooks,lib,mocks,types}` ve `src/features/{auth,matches,venues,stadium-map,checkout,tickets,organizer,admin}` klasör yapısının oluşturulması.
-- [ ] 2. **Atomik UI Bileşenleri (Erişilebilirlik & TSDoc ile):**
+- [x] 2. **Atomik UI Bileşenleri (Erişilebilirlik & TSDoc ile):**
   - `Button`: `variant` (`primary`, `secondary`, `danger`, `ghost`), `size`, `isLoading` (yüklenirken otomatik `disabled` + `aria-busy="true"` — çift tık korumasına temel).
   - `Input`: `<label htmlFor>` bağlantısı, `error` prop'u geldiğinde `aria-invalid="true"` ve `role="alert"` hata metni.
   - `Badge`: `AVAILABLE` / `LOCKED` / `SOLD` / `SUSPENDED` / `VERIFIED` gibi statüler için renk + metin rozeti.
   - `Card`, `Spinner`, `Alert` (`info`, `success`, `warning`, `error`), `Modal` (`Escape` ile kapanma, `role="dialog"`, `aria-modal="true"`).
-- [ ] 3. **TDD Test Paketi:**
+- [x] 3. **TDD Test Paketi:**
   - `Button.test.tsx`: `isLoading=true` iken tıklamanın tetiklenmediği ve `aria-busy` doğrulaması.
   - `Input.test.tsx`: Label ile erişim (`getByLabelText`) ve hata mesajı (`role="alert"`) görünürlüğü.
   - `Modal.test.tsx`: Açık/kapalı durum ve `Escape` tuşuyla kapanma testi.
@@ -51,15 +51,15 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
 ---
 
 ### Görev 1.3: Test Altyapısı (Vitest + React Testing Library + MSW)
-- [ ] 1. **Bağımlılıklar & Yapılandırma:**
+- [x] 1. **Bağımlılıklar & Yapılandırma:**
   - `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `msw` kurulumu.
   - `vitest.config.ts`: `environment: 'jsdom'`, `@/*` path alias çözümü ve `setupFiles: ['./src/shared/mocks/vitest.setup.ts']`.
-- [ ] 2. **MSW Sunucu Altyapısı (`src/shared/mocks/`):**
+- [x] 2. **MSW Sunucu Altyapısı (`src/shared/mocks/`):**
   - `handlers.ts`: Sağlık ve temel auth/event mock uçları (`ControllerResponse<T>` zarfıyla birebir uyumlu).
   - `server.ts`: `setupServer(...handlers)`.
   - `vitest.setup.ts`: `beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))`, `afterEach(() => server.resetHandlers())`, `afterAll(() => server.close())`.
   - *(Not: `onUnhandledRequest: 'error'` fail-secure ayarıdır; test sırasında beklenmedik/mock'lanmamış bir ağ isteği atılırsa testi anında kırar.)*
-- [ ] 3. **Doğrulama:**
+- [x] 3. **Doğrulama:**
   - `npm test` komutunun Vitest + RTL + MSW ile 0 hata vererek çalıştığının doğrulanması.
 
 ---

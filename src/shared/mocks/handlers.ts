@@ -1,0 +1,99 @@
+import { http, HttpResponse } from "msw";
+
+/**
+ * Test ortamı varsayılan backend taban URL'si (`.env.example` ile birebir uyumlu).
+ */
+export const TEST_API_BASE_URL = "http://localhost:8080";
+
+/**
+ * Backend'deki `GlobalResponseHandler` tarafından üretilen `ControllerResponse<T>` zarfını
+ * MSW yanıtlarında birebir simüle eden yardımcı fonksiyon.
+ *
+ * @param payload Gerçek DTO veya sayfalanmış yanıt gövdesi
+ * @param status HTTP durum kodu (varsayılan: 200)
+ */
+export function wrapControllerResponse<T>(payload: T, status = 200) {
+  return {
+    status,
+    payload,
+    timestamp: Date.now(),
+  };
+}
+
+/**
+ * Tüm Vitest entegrasyon/bileşen testleri için varsayılan MSW (Mock Service Worker) handler'ları.
+ *
+ * Mimari Not (WireMock Karşılığı):
+ * - Her yanıt `docs/api-contract.md` sözleşmesindeki `ControllerResponse<T>` veya `ApiError<T>`
+ *   formatına %100 sadıktır.
+ * - `/api/v1/auth/me` varsayılan olarak fail-secure `401 Unauthorized` döner; oturum açmış
+ *   senaryolar kendi testinde `server.use(...)` ile geçici olarak override edilir.
+ */
+export const handlers = [
+  http.get(`${TEST_API_BASE_URL}/api/v1/health`, () => {
+    return HttpResponse.json(
+      wrapControllerResponse({
+        status: "UP",
+        service: "ticket-reservation-ecosystem",
+      }),
+      { status: 200 },
+    );
+  }),
+
+  http.get(`${TEST_API_BASE_URL}/api/v1/auth/me`, () => {
+    return HttpResponse.json(
+      {
+        status: 401,
+        errorCode: "UNAUTHORIZED",
+        message: "Kimlik doğrulaması gerekiyor.",
+        path: "/api/v1/auth/me",
+        timestamp: "2026-12-10T16:00:00",
+      },
+      { status: 401 },
+    );
+  }),
+
+  http.get(`${TEST_API_BASE_URL}/api/v1/events`, () => {
+    return HttpResponse.json(
+      wrapControllerResponse({
+        content: [
+          {
+            id: "11111111-1111-4111-8111-111111111111",
+            userId: "22222222-2222-4222-8222-222222222222",
+            venueId: "33333333-3333-4333-8333-333333333333",
+            venueName: "RAMS Park",
+            venueAddress: "Huzur Mah. Metin Oktay Cad., Sarıyer/İstanbul",
+            name: "Galatasaray - Fenerbahçe",
+            date: "2027-03-14T19:00:00",
+            endDate: "2027-03-14T21:00:00",
+            eventDetails: {
+              doorsOpenTime: "17:00",
+              guidelines: ["Passolig veya QR bilet zorunludur."],
+              extraAttributes: {
+                sport: "FOOTBALL",
+                league: "Trendyol Süper Lig",
+                season: "2026-2027",
+                matchWeek: 24,
+                homeTeam: "Galatasaray",
+                awayTeam: "Fenerbahçe",
+                homeTeamCode: "GS",
+                awayTeamCode: "FB",
+              },
+            },
+            isVerified: true,
+            status: "PUBLISHED",
+            createdAt: "2026-12-01T10:00:00",
+            updatedAt: "2026-12-01T10:00:00",
+          },
+        ],
+        pageNumber: 0,
+        pageSize: 20,
+        totalElements: 1,
+        totalPages: 1,
+        first: true,
+        last: true,
+      }),
+      { status: 200 },
+    );
+  }),
+];
