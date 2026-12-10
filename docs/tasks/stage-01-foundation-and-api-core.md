@@ -78,11 +78,11 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
 ---
 
 ### Görev 1.5: Merkezi HTTP İstemcisi, Single-Flight JWT Refresh & `Idempotency-Key`
-- [ ] 1. **Token Depolama Arayüzü (DIP — `src/shared/api/tokenStorage.ts`):**
+- [x] 1. **Token Depolama Arayüzü (DIP — `src/shared/api/tokenStorage.ts`):**
   - `TokenStorage` interface'i (`getAccessToken`, `getRefreshToken`, `setTokens`, `clearTokens`) ve varsayılan tarayıcı/bellek implementasyonu (testlerde kolayca izole edilebilir).
-- [ ] 2. **Idempotency & Yardımcılar (`src/shared/lib/idempotency.ts`):**
+- [x] 2. **Idempotency & Yardımcılar (`src/shared/lib/idempotency.ts`):**
   - `createIdempotencyKey(): string`: `crypto.randomUUID()` tabanlı benzersiz UUID v4 üretici.
-- [ ] 3. **Merkezi HTTP İstemcisi (`src/shared/api/httpClient.ts`):**
+- [x] 3. **Merkezi HTTP İstemcisi (`src/shared/api/httpClient.ts`):**
   - `NEXT_PUBLIC_API_BASE_URL` tabanlı `fetch` sarmalayıcısı (ekstra ağır kütüphane bağımlılığı olmadan Next.js ile %100 uyumlu).
   - **Otomatik `ControllerResponse<T>` Unwrap:** `2xx` JSON yanıtlarından `.payload` alanını tip-güvenli çıkarır; `204 No Content` için `undefined`, `responseType: 'blob'` (PDF indirme) için ham `Blob` döner.
   - **Header Enjeksiyonu:** Oturum varsa `Authorization: Bearer <accessToken>`; `idempotencyKey` verildiyse `Idempotency-Key` başlığını ekler.
@@ -92,7 +92,7 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
       - Refresh başarılıysa yeni token kaydedilir ve bekleyen tüm istekler yeni `Bearer` token ile **en fazla 1 kez** yeniden denenir (sonsuz döngü koruması: `_retried` bayrağı).
       - Refresh başarısızsa (örneğin `logout-all` ile iptal edilmişse) `tokenStorage.clearTokens()` çağrılır, `onAuthFailure` tetiklenir ve fail-secure `ApiClientError(401)` fırlatılır.
   - **Standart Hata Dönüşümü:** `4xx`/`5xx` yanıtları JSON `ApiError<T>` olarak ayrıştırılıp `ApiClientError` fırlatılır; ağ kopması (TypeError / offline) durumunda anlamlı `NETWORK_ERROR` fırlatılır.
-- [ ] 4. **TDD Test Paketi (`httpClient.test.ts` — MSW ile):**
+- [x] 4. **TDD Test Paketi (`httpClient.test.ts` — MSW ile):**
   - `ControllerResponse<T>` unwrap (`200`, `201`, `202`), `204 No Content` ve `Blob` (`application/pdf`) testi.
   - `Authorization` ve `Idempotency-Key` başlıklarının doğru iletildiği testi.
   - **Eşzamanlı 3 adet `401` isteğinde `/api/v1/auth/refresh` ucunun tam olarak 1 kez çağrıldığı** (Single-Flight) ve 3 isteğin de başarıyla sonuçlandığı testi.
