@@ -1,0 +1,15 @@
+# Never index secrets or private credentials
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Build, dependency and test artifacts
+.next/
+out/
+build/
+node_modules/
+coverage/
+playwright-report/
+test-results/

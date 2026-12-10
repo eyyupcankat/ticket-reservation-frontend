@@ -92,12 +92,12 @@ ticket-reservation-frontend/
 ## 4. Mantıklı Uygulama Yol Haritası (Basitten Zora)
 
 ### 🎯 AŞAMA 1: Temel Altyapı, Mimari İskelet, API Çekirdeği & Test Kurulumu
-* [ ] **1.1 Next.js Proje Kurulumu & Lint/TypeScript Sertleştirme:** Next.js (App Router, TypeScript, Tailwind CSS), `strict: true`, ESLint, `.gitignore`, `.env.example` ve `typecheck` script'lerinin kurulması.
-* [ ] **1.2 Feature-Based Klasör İskeleti & Temel UI Bileşenleri:** `src/shared` ve `src/features` dizin yapısının açılması; erişilebilir atomik UI bileşenleri (`Button`, `Input`, `Badge`, `Card`, `Modal`, `Spinner`, `Alert`) ve testleri.
-* [ ] **1.3 Test Altyapısı (Vitest + React Testing Library + MSW):** `vitest.config.ts`, `jsdom` ortamı, `src/shared/mocks/` (MSW server & temel handler'lar) ve ilk duman (smoke) testinin yeşile geçirilmesi.
-* [ ] **1.4 Backend Sözleşme Tipleri & Merkezi Hata Eşleyici (`ApiError`):** `ControllerResponse<T>`, `PageResponse<T>`, `ApiError<T>`, tüm backend enum'ları ve `errorCode` → Türkçe kullanıcı mesajı eşleyici + birim testleri.
-* [ ] **1.5 HTTP İstemcisi, Single-Flight JWT Refresh & `Idempotency-Key` Altyapısı:** Merkezi `apiClient` (`ControllerResponse` unwrap, `Authorization: Bearer` enjeksiyonu, eşzamanlı 401'leri tek refresh çağrısında birleştirme, fail-secure logout, `Idempotency-Key` üretici) ve kapsamlı MSW testleri.
-* [ ] **1.6 Global Providers & Uygulama Kabuğu (App Shell):** `QueryClientProvider` (TanStack Query), `AuthProvider`, `ToastProvider`, responsive `Navbar` / `Footer` ve `ErrorBoundary` kurulumu + render testleri.
+* [x] **1.1 Next.js Proje Kurulumu & Lint/TypeScript Sertleştirme:** Next.js (App Router, TypeScript, Tailwind CSS), `strict: true`, ESLint, `.gitignore`, `.env.example` ve `typecheck` script'lerinin kurulması.
+* [x] **1.2 Feature-Based Klasör İskeleti & Temel UI Bileşenleri:** `src/shared` ve `src/features` dizin yapısının açılması; erişilebilir atomik UI bileşenleri (`Button`, `Input`, `Badge`, `Card`, `Modal`, `Spinner`, `Alert`) ve testleri.
+* [x] **1.3 Test Altyapısı (Vitest + React Testing Library + MSW):** `vitest.config.ts`, `jsdom` ortamı, `src/shared/mocks/` (MSW server & temel handler'lar) ve ilk duman (smoke) testinin yeşile geçirilmesi.
+* [x] **1.4 Backend Sözleşme Tipleri & Merkezi Hata Eşleyici (`ApiError`):** `ControllerResponse<T>`, `PageResponse<T>`, `ApiError<T>`, tüm backend enum'ları ve `errorCode` → Türkçe kullanıcı mesajı eşleyici + birim testleri.
+* [x] **1.5 HTTP İstemcisi, Single-Flight JWT Refresh & `Idempotency-Key` Altyapısı:** Merkezi `apiClient` (`ControllerResponse` unwrap, `Authorization: Bearer` enjeksiyonu, eşzamanlı 401'leri tek refresh çağrısında birleştirme, fail-secure logout, `Idempotency-Key` üretici) ve kapsamlı MSW testleri.
+* [x] **1.6 Global Providers & Uygulama Kabuğu (App Shell):** `QueryClientProvider` (TanStack Query), `AuthProvider`, `ToastProvider`, responsive `Navbar` / `Footer` ve `ErrorBoundary` kurulumu + render testleri.
 
 ### 🎯 AŞAMA 2: Kimlik Doğrulama, RBAC & 2FA Hesap Güvenliği
 * [ ] **2.1 Auth Store & Oturum Yönetimi:** Bellek/session yönetimi, `/api/v1/auth/me` oturum hidrasyonu, rol yardımcıları (`USER`, `ORGANIZER`, `ADMIN`) ve `RoleGuard` bileşeni + testleri.
