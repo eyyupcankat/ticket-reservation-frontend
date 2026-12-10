@@ -108,11 +108,11 @@ ticket-reservation-frontend/
 * [x] **1B.3 Gerçek Stadyum Görselleri & Maç Günü Ana Sayfa Kabuğu:** Açık lisanslı (Wikimedia Commons CC) gerçek Süper Lig stadyum fotoğraflarının `public/images/stadiums/` altına alınması + lisans kaydı, sıfır-slop maç günü vitrin ana sayfası ve canlı tarayıcı (`localhost:3000`) görsel doğrulaması.
 
 ### 🎯 AŞAMA 2: Kimlik Doğrulama, RBAC & 2FA Hesap Güvenliği
-* [ ] **2.1 Auth Store & Oturum Yönetimi:** Bellek/session yönetimi, `/api/v1/auth/me` oturum hidrasyonu, rol yardımcıları (`USER`, `ORGANIZER`, `ADMIN`) ve `RoleGuard` bileşeni + testleri.
-* [ ] **2.2 Giriş (Login) & Kayıt (Register) Sayfaları:** `react-hook-form` + Zod doğrulama, Taraftar (`USER`) / Kulüp Organizatörü (`ORGANIZER`) kayıt seçimi, backend `401`/`409`/`429` hata eşlemeleri ve RTL + MSW testleri.
-* [ ] **2.3 Tek Cihaz & Global Çıkış (`logout` & `logout-all`):** Mevcut cihazdan güvenli çıkış (`POST /api/v1/auth/logout` — `refreshToken` gövdesiyle) ve tüm cihazları sonlandırma (`POST /api/v1/auth/logout-all`) + testleri.
-* [ ] **2.4 2FA OTP Korumalı Şifre Değiştirme & Sıfırlama (Backend 6.10 Sözleşmesi):** `/forgot-password`, `/reset-password` ve `/profile` şifre değiştirme akışları; 6 haneli OTP girişi, 60 sn yeniden gönderim sayacı, user-enumeration uyumlu mesajlar ve testleri.
-* [ ] **2.5 Profil Yönetimi (`PUT /api/v1/users/{id}`):** İsim/telefon güncelleme, hesap askı (`isSuspended`) ve onay (`isVerified`) rozetlerinin gösterimi + testleri.
+* [x] **2.1 Auth Store & Oturum Yönetimi:** Bellek/session yönetimi, `/api/v1/auth/me` oturum hidrasyonu, rol yardımcıları (`USER`, `ORGANIZER`, `ADMIN`) ve `RoleGuard` bileşeni + testleri.
+* [x] **2.2 Giriş (Login) & Kayıt (Register) Sayfaları:** `react-hook-form` + Zod doğrulama, Taraftar (`USER`) / Kulüp Organizatörü (`ORGANIZER`) kayıt seçimi, backend `401`/`409`/`429` hata eşlemeleri ve RTL + MSW testleri.
+* [x] **2.3 Tek Cihaz & Global Çıkış (`logout` & `logout-all`):** Mevcut cihazdan güvenli çıkış (`POST /api/v1/auth/logout` — `refreshToken` gövdesiyle) ve tüm cihazları sonlandırma (`POST /api/v1/auth/logout-all`) + testleri.
+* [x] **2.4 2FA OTP Korumalı Şifre Değiştirme & Sıfırlama (Backend 6.10 Sözleşmesi):** `/forgot-password`, `/reset-password` ve `/profile` şifre değiştirme akışları; 6 haneli OTP girişi, 60 sn yeniden gönderim sayacı, user-enumeration uyumlu mesajlar ve testleri.
+* [x] **2.5 Profil Yönetimi (`PUT /api/v1/users/{id}`):** İsim/telefon güncelleme, hesap askı (`isSuspended`) ve onay (`isVerified`) rozetlerinin gösterimi + testleri.
 
 ### 🎯 AŞAMA 3: Süper Lig Maç Keşfi, Stadyumlar & Topluluk Güvenliği
 * [ ] **3.1 Ana Sayfa (Süper Lig Vitrin) & Haftanın Maçları:** Hero alanı, yaklaşan derbi/haftanın maçları kartları, `eventDetails.extraAttributes` (`homeTeam`, `awayTeam`, `matchWeek`, `league`) ayrıştırıcısı ve testleri.

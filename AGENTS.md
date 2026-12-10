@@ -31,6 +31,18 @@
   - Every new pure utility (`lib/`), Zod schema, API client/interceptor, custom hook, and interactive feature component MUST have corresponding unit/component tests written with **Vitest + React Testing Library + MSW** before the subtask is marked complete.
   - Test user-observable behavior (`getByRole`, `getByLabelText`, `userEvent.click`), NOT internal React state or implementation details.
   - A subtask CANNOT be checked off in `PROGRESS.md` or proposed for commit until `npm run typecheck && npm run lint && npm test` passes with **0 errors and 0 warnings/failures**.
+- **Live Manual Browser QA Checklist (CRITICAL):**
+  - After every completed subtask (alongside or right after verification passes), the Agent MUST always provide a concise Turkish **"Tarayıcıda Doğrulayabileceğin Canlı Senaryolar"** checklist tailored to the exact feature built.
+  - Each scenario MUST specify:
+    1. Exact local URL (e.g., `http://localhost:3000/login`, `http://localhost:3000/profile`).
+    2. Concrete step-by-step user actions (happy path, page reload `F5` hydration/persistence, and at least one error/edge case such as `401`/`403`/`409`/`429` or fail-secure fallback).
+    3. Expected visible UI changes AND concrete Browser DevTools checks (`Network` request/status/payload, `Application -> Session Storage`, etc.).
+  - If the subtask only builds invisible infrastructure (no new page/UI), explicitly explain what changed under the hood and how/when it becomes observable in the browser.
+- **Token-Efficient Automated Browser QA (`browser` Subagent):**
+  - **When to Run (Automatic on Every UI/Feature Subtask):** Whenever a subtask creates or modifies observable UI or browser behavior (once `typecheck`, `lint`, and `test` pass), proactively invoke the `browser` subagent **without asking first** to verify the live scenarios on `http://localhost:3000`, AND still provide the Turkish **"Tarayıcıda Doğrulayabileceğin Canlı Senaryolar"** checklist in your response. Skip the `browser` subagent only for invisible/non-UI infrastructure subtasks.
+  - **Strict Token & Time Budget:** Keep each pass fast and lean inside a single browser session — cap to **2–3 high-value checks** matching the subtask's live scenarios: (1) core happy path, (2) `F5` reload persistence & form/storage hygiene (e.g., cleared inputs after logout), and (3) one critical edge/error/offline/guard check (e.g., offline failure handling or `RoleGuard` redirect). Avoid redundant full-page crawls or screenshot loops.
+  - **Fail-Fast & Terminal Rule Compliance:** Never start dev servers or probe ports via shell commands (Rule §2). Navigate directly to `http://localhost:3000/...` via the `browser` subagent; if `localhost:3000` is unreachable, stop immediately on the first failed attempt, report it concisely, and still deliver the manual checklist.
+  - **Credential Hygiene & Transparent Reporting:** Never use real personal secrets or production credentials (use local test accounts only). Clearly separate what was verified live in Chrome from any step blocked by an offline backend or needing manual DevTools confirmation.
 - **Security, Fail-Secure Auth & Financial Integrity Rules (CRITICAL):**
   - **Zero Client-Side Secrets:** Frontend bundles run in the user's browser. NEVER place API secrets, signing keys, or private credentials in frontend code or `NEXT_PUBLIC_*` variables. Maintain `.env.example` documenting safe public config keys (`NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_GRAPHQL_URL`, `NEXT_PUBLIC_USE_MOCKS`).
   - **Strict Privacy & `.aiignore` Compliance:** NEVER read, edit, or output `.env.local`, `.env`, or credential/key files (`*.pem`, `*.key`). Only interact with `.env.example`.

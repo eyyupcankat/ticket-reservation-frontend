@@ -73,13 +73,21 @@ const DEFAULT_API_BASE_URL = "http://localhost:8080";
 const DEFAULT_REFRESH_PATH = "/api/v1/auth/refresh";
 
 /**
- * Bu uçlardan dönen `401` yanıtları hatalı kimlik bilgisi veya geçersiz refresh token anlamına gelir;
- * asla otomatik token yenileme döngüsüne sokulmamalıdır.
+ * Bu uçlardan dönen `401` yanıtları hatalı kimlik bilgisi, geçersiz refresh token veya
+ * kasıtlı çıkış anlamına gelir; asla otomatik token yenileme döngüsüne sokulmamalıdır.
+ *
+ * Neden `/api/v1/auth/logout` hariç tutuldu?
+ * - Çıkış isteği zaten gövdede aktif `refreshToken` taşır; `401` durumunda otomatik
+ *   refresh tetiklenirse token rotate edilip gövdedeki `refreshToken` geçersizleşir veya
+ *   kasıtlı çıkış sırasında `onAuthFailure()` ("Oturum Süresi Doldu") uyarısı tetiklenir.
+ * - `/api/v1/auth/logout-all` ise bilerek hariç tutulmaz; süresi dolmuş access token
+ *   Single-Flight refresh ile kurtarılıp sunucudaki tüm cihaz oturumları iptal edilebilir.
  */
 const AUTH_EXCLUDED_PATHS = new Set<string>([
   "/api/v1/auth/login",
   "/api/v1/auth/register",
   "/api/v1/auth/refresh",
+  "/api/v1/auth/logout",
 ]);
 
 function normalizeBaseUrl(rawUrl: string): string {

@@ -367,6 +367,49 @@ describe("httpClient (MSW Entegrasyon Testleri)", () => {
     expect(refreshCallCount).toBe(0);
   });
 
+  it("/api/v1/auth/logout 401 döndüğünde otomatik refresh ve onAuthFailure tetiklemez", async () => {
+    let refreshCallCount = 0;
+
+    server.use(
+      http.post(`${TEST_API_BASE_URL}/api/v1/auth/logout`, () =>
+        HttpResponse.json(
+          {
+            status: 401,
+            errorCode: "UNAUTHORIZED",
+            message: "Access token süresi dolmuş.",
+            path: "/api/v1/auth/logout",
+            timestamp: "2026-12-10T17:20:00",
+          },
+          { status: 401 },
+        ),
+      ),
+      http.post(`${TEST_API_BASE_URL}/api/v1/auth/refresh`, () => {
+        refreshCallCount += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+
+    const onAuthFailure = vi.fn();
+    const client = createHttpClient({
+      baseUrl: TEST_API_BASE_URL,
+      tokenStorage: createMemoryTokenStorage({
+        accessToken: "expired-access",
+        refreshToken: "existing-refresh",
+      }),
+      onAuthFailure,
+    });
+
+    await expect(
+      client.post("/api/v1/auth/logout", { refreshToken: "existing-refresh" }),
+    ).rejects.toMatchObject({
+      status: 401,
+      errorCode: "UNAUTHORIZED",
+    });
+
+    expect(refreshCallCount).toBe(0);
+    expect(onAuthFailure).not.toHaveBeenCalled();
+  });
+
   it("409 Conflict, 429 Too Many Requests, 503 Service Unavailable ve ağ kesintilerini ApiClientError olarak ayrıştırır", async () => {
     server.use(
       http.post(`${TEST_API_BASE_URL}/api/v1/seats/seat-1/lock`, () =>

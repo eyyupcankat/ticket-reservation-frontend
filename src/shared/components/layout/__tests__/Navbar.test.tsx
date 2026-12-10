@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Navbar } from "../Navbar";
 
 describe("Navbar", () => {
@@ -35,17 +35,26 @@ describe("Navbar", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("USER rolü için Biletlerim ve profil bağlantısını gösterir, yönetim panellerini gizler", () => {
+  it("USER rolü için Biletlerim ve kullanıcı menüsünden Profil & Güvenlik bağlantısını gösterir, yönetim panellerini gizler", async () => {
+    const user = userEvent.setup();
     render(<Navbar user={{ name: "Ali Taraftar", role: "USER" }} />);
 
     expect(screen.getByRole("link", { name: "Biletlerim" })).toHaveAttribute(
       "href",
       "/tickets",
     );
-    expect(screen.getByRole("link", { name: "Ali Taraftar" })).toHaveAttribute(
-      "href",
-      "/profile",
-    );
+
+    const userMenuTrigger = screen.getByRole("button", {
+      name: "Ali Taraftar",
+    });
+    expect(userMenuTrigger).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(userMenuTrigger);
+    expect(userMenuTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("menuitem", { name: "Profil & Güvenlik" }),
+    ).toHaveAttribute("href", "/profile");
+
     expect(
       screen.queryByRole("link", { name: "Giriş Yap" }),
     ).not.toBeInTheDocument();
@@ -82,6 +91,20 @@ describe("Navbar", () => {
     expect(screen.getByRole("link", { name: "Biletlerim" })).toBeInTheDocument();
   });
 
+  it("isAuthLoading=true iken Giriş Yap / Kayıt Ol butonları yerine yükleme göstergesi sunar", () => {
+    render(<Navbar user={null} isAuthLoading />);
+
+    expect(
+      screen.getByRole("status", { name: "Oturum bilgisi yükleniyor" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Giriş Yap" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Kayıt Ol" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("mobil menü düğmesi aria-expanded durumunu açıp kapatır", async () => {
     const user = userEvent.setup();
     render(<Navbar user={null} />);
@@ -96,5 +119,87 @@ describe("Navbar", () => {
 
     await user.click(toggleButton);
     expect(toggleButton).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("kullanıcı menüsünde Çıkış Yap tıklandığında onLogout çağrılır ve menü kapanır", async () => {
+    const user = userEvent.setup();
+    const onLogout = vi.fn();
+
+    render(
+      <Navbar
+        user={{ name: "Ali Taraftar", role: "USER" }}
+        onLogout={onLogout}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Ali Taraftar" });
+    await user.click(trigger);
+
+    const logoutItem = screen.getByRole("menuitem", { name: "Çıkış Yap" });
+    await user.click(logoutItem);
+
+    expect(onLogout).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("açık kullanıcı menüsü Escape tuşu ile kapanır ve odağı tetikleyiciye döndürür", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Navbar
+        user={{ name: "Ali Taraftar", role: "USER" }}
+        onLogout={vi.fn()}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Ali Taraftar" });
+    await user.click(trigger);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("isLoggingOut=true iken Çıkış Yap düğmesi kilitlenir ve yüklenme metni gösterir", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Navbar
+        user={{ name: "Ali Taraftar", role: "USER" }}
+        onLogout={vi.fn()}
+        isLoggingOut
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Ali Taraftar" }));
+
+    const logoutItem = screen.getByRole("menuitem", {
+      name: "Çıkış yapılıyor...",
+    });
+    expect(logoutItem).toBeDisabled();
+    expect(logoutItem).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("mobil çekmecede onLogout verildiğinde Çıkış Yap butonunu gösterir ve tetikler", async () => {
+    const user = userEvent.setup();
+    const onLogout = vi.fn();
+
+    render(
+      <Navbar
+        user={{ name: "Ali Taraftar", role: "USER" }}
+        onLogout={onLogout}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Menüyü aç veya kapat" }),
+    );
+
+    const mobileLogoutBtn = screen.getByRole("button", { name: "Çıkış Yap" });
+    await user.click(mobileLogoutBtn);
+
+    expect(onLogout).toHaveBeenCalledTimes(1);
   });
 });

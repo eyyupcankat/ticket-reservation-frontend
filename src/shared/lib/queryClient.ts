@@ -36,6 +36,10 @@ export function shouldRetryQuery(
  * - `staleTime: 30_000` (30 sn): Kısa süreli tekrar ziyaretlerde gereksiz ağ çağrısını önler.
  * - `retry: shouldRetryQuery`: `4xx` hatalarında 0 retry, `5xx`/ağ hatalarında maks 1 retry.
  * - `mutations.retry: false`: Ödeme/koltuk kilidi gibi yazma işlemlerini asla sessizce tekrar etme.
+ * - `mutations.networkMode: "always"`: TanStack Query varsayılanı olan `"online"`, tarayıcı
+ *   çevrimdışıyken (`navigator.onLine === false`) mutasyonları çalıştırmak yerine sessizce
+ *   dondurup internet geldiğinde tekrar oynatır. Güvenlik (logout/logout-all) ve finansal
+ *   işlemlerde istek anında denenip fail-fast/fail-secure sonuçlanmalıdır.
  */
 export function createAppQueryClient(): QueryClient {
   return new QueryClient({
@@ -47,6 +51,7 @@ export function createAppQueryClient(): QueryClient {
       },
       mutations: {
         retry: false,
+        networkMode: "always",
       },
     },
   });
