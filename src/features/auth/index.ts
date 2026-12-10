@@ -19,13 +19,26 @@ export {
 } from "./api/authApi";
 export { AppNavbar } from "./components/AppNavbar";
 export { AuthProvider, type AuthProviderProps } from "./components/AuthProvider";
+export { LoginForm } from "./components/LoginForm";
+export { RegisterForm } from "./components/RegisterForm";
 export { RoleGuard, type RoleGuardProps } from "./components/RoleGuard";
 export {
   AUTH_ME_QUERY_KEY,
   useAuth,
   type UseAuthResult,
 } from "./hooks/useAuth";
+export {
+  useLoginMutation,
+  useRegisterMutation,
+} from "./hooks/useAuthMutations";
 export { buildLoginRedirectUrl, sanitizeNextPath } from "./lib/redirect";
+export {
+  loginSchema,
+  normalizeOptionalPhoneNumber,
+  registerSchema,
+  type LoginFormValues,
+  type RegisterFormValues,
+} from "./schemas/authSchemas";
 export {
   createAuthStore,
   useAuthStore,

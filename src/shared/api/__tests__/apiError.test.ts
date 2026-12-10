@@ -61,6 +61,21 @@ describe("ApiClientError & mapApiErrorToUserMessage", () => {
       status: 503,
       expectedSnippet: "Ödeme altyapısına şu anda ulaşılamıyor",
     },
+    {
+      errorCode: "INVALID_CREDENTIALS",
+      status: 401,
+      expectedSnippet: "E-posta veya şifre hatalı",
+    },
+    {
+      errorCode: "EMAIL_ALREADY_EXISTS",
+      status: 409,
+      expectedSnippet: "kayıtlı bir hesap zaten bulunuyor",
+    },
+    {
+      errorCode: "ACCOUNT_SUSPENDED",
+      status: 403,
+      expectedSnippet: "geçici olarak askıya alınmıştır",
+    },
   ];
 
   it.each(knownErrorCases)(

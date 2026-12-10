@@ -42,14 +42,14 @@ Aşama 1'de kurulan `httpClient` (Single-Flight JWT Refresh), `defaultTokenStora
 ---
 
 ### Görev 2.2: Giriş (`Login`) & Kayıt (`Register`) Sayfaları
-- [ ] 1. **Zod Şemaları (`src/features/auth/schemas/authSchemas.ts`):**
+- [x] 1. **Zod Şemaları (`src/features/auth/schemas/authSchemas.ts`):**
   - `loginSchema`: e-posta + şifre doğrulaması.
   - `registerSchema`: ad soyad, e-posta, opsiyonel telefon, güçlü şifre + şifre tekrarı, hesap türü (`USER` Taraftar / `ORGANIZER` Kulüp Organizatörü — `ADMIN` asla seçilemez!).
-- [ ] 2. **Auth Sayfa Kabuğu & Formlar (`src/app/(auth)/`):**
+- [x] 2. **Auth Sayfa Kabuğu & Formlar (`src/app/(auth)/`):**
   - `src/app/(auth)/layout.tsx`: Matchday Editorial odaklı güvenli kimlik doğrulama yerleşimi.
   - `src/app/(auth)/login/page.tsx` + `LoginForm`: şifre göster/gizle (`Input rightSlot`), `isPending` çift tık kilidi, `401` / `429` / `session-expired` açık `Alert` geri bildirimi, başarılı girişte Open Redirect korumalı `next` veya `/` yönlendirmesi.
   - `src/app/(auth)/register/page.tsx` + `RegisterForm`: `USER` / `ORGANIZER` kart seçimi, `409 Conflict` (e-posta kayıtlı) ve `400` alan hatalarının inputlara eşlenmesi.
-- [ ] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `authSchemas.test.ts`, `LoginForm.test.tsx` (başarılı giriş, 401 hata, 429 rate limit, Open Redirect koruması, Zod validasyon), `RegisterForm.test.tsx` (`USER`/`ORGANIZER` seçimi, `409` e-posta çakışması).
 
 ---

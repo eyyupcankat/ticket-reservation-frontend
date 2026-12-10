@@ -142,6 +142,16 @@ const ERROR_CODE_MESSAGES: Readonly<Record<string, string>> = {
     "Ödeme altyapısına şu anda ulaşılamıyor. Kartınızdan çekim yapılmadı; lütfen biraz sonra tekrar deneyin.",
   UNAUTHORIZED:
     "Oturumunuzun süresi doldu veya giriş yapmanız gerekiyor.",
+  INVALID_CREDENTIALS:
+    "E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.",
+  EMAIL_ALREADY_EXISTS:
+    "Bu e-posta adresi ile kayıtlı bir hesap zaten bulunuyor.",
+  USER_ALREADY_EXISTS:
+    "Bu e-posta adresi ile kayıtlı bir hesap zaten bulunuyor.",
+  ACCOUNT_SUSPENDED:
+    "Hesabınız güvenlik nedeniyle geçici olarak askıya alınmıştır.",
+  USER_SUSPENDED:
+    "Hesabınız güvenlik nedeniyle geçici olarak askıya alınmıştır.",
   FORBIDDEN: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
   NETWORK_ERROR:
     "Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.",

@@ -109,7 +109,7 @@ ticket-reservation-frontend/
 
 ### 🎯 AŞAMA 2: Kimlik Doğrulama, RBAC & 2FA Hesap Güvenliği
 * [x] **2.1 Auth Store & Oturum Yönetimi:** Bellek/session yönetimi, `/api/v1/auth/me` oturum hidrasyonu, rol yardımcıları (`USER`, `ORGANIZER`, `ADMIN`) ve `RoleGuard` bileşeni + testleri.
-* [ ] **2.2 Giriş (Login) & Kayıt (Register) Sayfaları:** `react-hook-form` + Zod doğrulama, Taraftar (`USER`) / Kulüp Organizatörü (`ORGANIZER`) kayıt seçimi, backend `401`/`409`/`429` hata eşlemeleri ve RTL + MSW testleri.
+* [x] **2.2 Giriş (Login) & Kayıt (Register) Sayfaları:** `react-hook-form` + Zod doğrulama, Taraftar (`USER`) / Kulüp Organizatörü (`ORGANIZER`) kayıt seçimi, backend `401`/`409`/`429` hata eşlemeleri ve RTL + MSW testleri.
 * [ ] **2.3 Tek Cihaz & Global Çıkış (`logout` & `logout-all`):** Mevcut cihazdan güvenli çıkış (`POST /api/v1/auth/logout` — `refreshToken` gövdesiyle) ve tüm cihazları sonlandırma (`POST /api/v1/auth/logout-all`) + testleri.
 * [ ] **2.4 2FA OTP Korumalı Şifre Değiştirme & Sıfırlama (Backend 6.10 Sözleşmesi):** `/forgot-password`, `/reset-password` ve `/profile` şifre değiştirme akışları; 6 haneli OTP girişi, 60 sn yeniden gönderim sayacı, user-enumeration uyumlu mesajlar ve testleri.
 * [ ] **2.5 Profil Yönetimi (`PUT /api/v1/users/{id}`):** İsim/telefon güncelleme, hesap askı (`isSuspended`) ve onay (`isVerified`) rozetlerinin gösterimi + testleri.
