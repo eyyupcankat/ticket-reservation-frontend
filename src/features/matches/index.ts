@@ -1,5 +1,9 @@
-/**
- * Matches Feature Public API (Bounded Context Facade).
- * Süper Lig fikstür, filtreleme, maç detayı ve şikayet akışlarının dışa açık arayüzü.
- */
-export {};
+export {
+  FixtureRowList,
+  type FixtureRowListProps,
+} from "./components/FixtureRowList";
+export {
+  MatchdayHero,
+  type MatchdayHeroProps,
+} from "./components/MatchdayHero";
+export type { ShowcaseMatchItem } from "./types/showcase";

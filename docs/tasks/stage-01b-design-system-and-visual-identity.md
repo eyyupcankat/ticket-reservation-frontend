@@ -38,12 +38,12 @@ Aşama 1 ile kurulan sağlam teknik çekirdeğin (Strict TypeScript, `httpClient
 ---
 
 ### Görev 1B.3: Gerçek Stadyum Görselleri & Maç Günü Ana Sayfa Kabuğu
-- [ ] 1. **Gerçek Süper Lig Stadyum Fotoğrafları (`public/images/stadiums/`):**
+- [x] 1. **Gerçek Süper Lig Stadyum Fotoğrafları (`public/images/stadiums/`):**
   - Wikimedia Commons üzerinden açık lisanslı (CC-BY / CC-BY-SA / Public Domain) gerçek Süper Lig stadyum fotoğraflarının doğrulanıp yerelleştirilmesi (RAMS Park, Ülker Stadyumu, Tüpraş Stadyumu, Papara Park) ve `docs/design-system.md` lisans tablosuna eklenmesi.
-- [ ] 2. **Sıfır-Slop Maç Günü Ana Sayfa (`src/app/page.tsx`):**
+- [x] 2. **Sıfır-Slop Maç Günü Ana Sayfa (`src/app/page.tsx`):**
   - Jenerik 3'lü pazarlama kartlarının kaldırılması.
   - Gerçek stadyum fotoğraflı derbi/maç günü hero alanı, gerçekçi Süper Lig haftanın fikstür satırları önizlemesi (kulüp renk şeridi, `tabular-nums` saat/fiyat, koltuk doluluk göstergesi) ve gerçek fotoğraflı stadyum kartları (Aşama 3'te canlı `/api/v1/events` ve `/api/v1/venues` verisine doğrudan bağlanacak temiz bileşen yapısıyla).
-- [ ] 3. **Canlı Tarayıcı Görsel Doğrulama & Finalizasyon:**
+- [x] 3. **Canlı Tarayıcı Görsel Doğrulama & Finalizasyon:**
   - `npm run typecheck && npm run lint && npm test && npm run build` 0 hata doğrulaması.
   - `localhost:3000` üzerinde görsel kalite/kontrast/mobil kırılım kontrolü ve `feat/stage-01b-design-system` → `main` merge.
 

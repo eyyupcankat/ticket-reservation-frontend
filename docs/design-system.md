@@ -161,11 +161,11 @@ Fontlar [`src/app/layout.tsx`](../src/app/layout.tsx) içinde `next/font/google`
 
 ## 7. Gerçek Stadyum Görselleri & Açık Lisans Kaydı (`public/images/stadiums/`)
 
-> **Kesin Kural:** Bu projede hiçbir stadyum fotoğrafı yapay zekâ ile üretilmez. Aşağıdaki 4 Süper Lig stadyumunun açık lisanslı gerçek fotoğrafları **Görev 1B.3** kapsamında Wikimedia Commons üzerinden doğrulanıp `public/images/stadiums/` altına indirilecek ve kaynak/yazar/lisans sütunları eksiksiz doldurulacaktır.
+> **Kesin Kural:** Bu projede hiçbir stadyum fotoğrafı yapay zekâ ile üretilmez. Aşağıdaki 4 Süper Lig stadyumunun açık lisanslı gerçek fotoğrafları Wikimedia Commons üzerinden doğrulanarak `public/images/stadiums/` altına yerelleştirilmiştir.
 
 | Yerel Dosya | Stadyum | Kulüp / Şehir | Kaynak (Wikimedia Commons) | Yazar / Atıf | Lisans | Durum |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `public/images/stadiums/rams-park.jpg` | RAMS Park (Ali Sami Yen Spor Kompleksi) | Galatasaray — İstanbul | *Görev 1B.3'te doğrulanacak* | *Görev 1B.3'te işlenecek* | *CC-BY / CC-BY-SA* | Planlandı |
-| `public/images/stadiums/ulker-stadyumu.jpg` | Ülker Stadyumu (Fenerbahçe Şükrü Saracoğlu) | Fenerbahçe — İstanbul | *Görev 1B.3'te doğrulanacak* | *Görev 1B.3'te işlenecek* | *CC-BY / CC-BY-SA* | Planlandı |
-| `public/images/stadiums/tupras-stadyumu.jpg` | Tüpraş Stadyumu (Beşiktaş Park) | Beşiktaş — İstanbul | *Görev 1B.3'te doğrulanacak* | *Görev 1B.3'te işlenecek* | *CC-BY / CC-BY-SA* | Planlandı |
-| `public/images/stadiums/papara-park.jpg` | Papara Park (Şenol Güneş Spor Kompleksi) | Trabzonspor — Trabzon | *Görev 1B.3'te doğrulanacak* | *Görev 1B.3'te işlenecek* | *CC-BY / CC-BY-SA* | Planlandı |
+| `public/images/stadiums/rams-park.jpg` | RAMS Park (Ali Sami Yen Spor Kompleksi) | Galatasaray — İstanbul | [File:Türk Telekom Arena in Istanbul.jpg](https://commons.wikimedia.org/wiki/File:T%C3%BCrk_Telekom_Arena_in_Istanbul.jpg) | Thorn Lightning | CC BY 2.0 AT | Yerelleştirildi (1B.3) |
+| `public/images/stadiums/ulker-stadyumu.jpg` | Ülker Stadyumu (Fenerbahçe Şükrü Saracoğlu) | Fenerbahçe — İstanbul | [File:Sukrusaracoglu.jpg](https://commons.wikimedia.org/wiki/File:Sukrusaracoglu.jpg) | Anl55400 | CC BY-SA 4.0 | Yerelleştirildi (1B.3) |
+| `public/images/stadiums/tupras-stadyumu.jpg` | Tüpraş Stadyumu (Beşiktaş Park) | Beşiktaş — İstanbul | [File:Vodafone Park.jpg](https://commons.wikimedia.org/wiki/File:Vodafone_Park.jpg) | Matt Growcoot | CC BY-SA 4.0 | Yerelleştirildi (1B.3) |
+| `public/images/stadiums/papara-park.jpg` | Papara Park (Şenol Güneş Spor Kompleksi) | Trabzonspor — Trabzon | [File:Şenol Güneş Stadium.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eenol_G%C3%BCne%C5%9F_Stadium.jpg) | Myrat | CC BY-SA 4.0 | Yerelleştirildi (1B.3) |
