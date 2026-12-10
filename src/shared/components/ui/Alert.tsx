@@ -1,3 +1,12 @@
+import { cva } from "class-variance-authority";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
@@ -15,35 +24,54 @@ export interface AlertProps {
   className?: string;
 }
 
-interface AlertStyleConfig {
-  container: string;
-  icon: string;
+/**
+ * `cva` tabanlı semantik uyarı bandı stil haritası (`status-*` token sözleşmesi).
+ */
+export const alertVariants = cva(
+  "flex items-start gap-3 rounded-lg border px-4 py-3 text-sm",
+  {
+    variants: {
+      variant: {
+        info: "border-status-info-border bg-status-info-soft text-status-info-ink",
+        success:
+          "border-status-success-border bg-status-success-soft text-status-success-ink",
+        warning:
+          "border-status-warning-border bg-status-warning-soft text-status-warning-ink",
+        error:
+          "border-status-danger-border bg-status-danger-soft text-status-danger-ink",
+      } satisfies Record<AlertVariant, string>,
+    },
+    defaultVariants: {
+      variant: "info",
+    },
+  },
+);
+
+interface AlertMetaConfig {
+  Icon: LucideIcon;
+  iconClassName: string;
   role: "alert" | "status";
 }
 
-const ALERT_STYLES: Record<AlertVariant, AlertStyleConfig> = {
+const ALERT_META: Record<AlertVariant, AlertMetaConfig> = {
   info: {
-    container:
-      "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-200",
-    icon: "ℹ",
+    Icon: Info,
+    iconClassName: "text-status-info",
     role: "status",
   },
   success: {
-    container:
-      "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200",
-    icon: "✓",
+    Icon: CheckCircle2,
+    iconClassName: "text-status-success",
     role: "status",
   },
   warning: {
-    container:
-      "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200",
-    icon: "▲",
+    Icon: AlertTriangle,
+    iconClassName: "text-status-warning",
     role: "alert",
   },
   error: {
-    container:
-      "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200",
-    icon: "✕",
+    Icon: AlertCircle,
+    iconClassName: "text-status-danger",
     role: "alert",
   },
 };
@@ -55,8 +83,9 @@ const ALERT_STYLES: Record<AlertVariant, AlertStyleConfig> = {
  * - Backend `409 Conflict`, `429 Too Many Requests`, `503 Service Unavailable` veya
  *   `SUSPENDED` / `isPayoutFrozen` gibi kritik uyarıları sessizce yutmak yerine
  *   kullanıcıya görünür ve ekran okuyucu dostu biçimde sunar.
- * - `warning` ve `error` için `role="alert"` (yüksek öncelik), `info` ve `success` için
- *   `role="status"` (kibar duyuru) atar.
+ * - `warning` ve `error` için `role="alert"` (yüksek öncelikli canlı duyuru),
+ *   `info` ve `success` için `role="status"` (kibar durum duyurusu) atar.
+ * - Server Component uyumludur (`onDismiss` yalnızca Client Component'lerden geçirilir).
  */
 export function Alert({
   variant = "info",
@@ -65,25 +94,17 @@ export function Alert({
   onDismiss,
   className,
 }: AlertProps) {
-  const { container, icon, role } = ALERT_STYLES[variant];
+  const { Icon, iconClassName, role } = ALERT_META[variant];
 
   return (
-    <div
-      role={role}
-      className={cn(
-        "flex items-start gap-3 rounded-lg border px-4 py-3 text-sm",
-        container,
-        className,
-      )}
-    >
-      <span
+    <div role={role} className={cn(alertVariants({ variant }), className)}>
+      <Icon
+        className={cn("mt-0.5 size-5 shrink-0", iconClassName)}
+        strokeWidth={1.75}
         aria-hidden="true"
-        className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-      >
-        {icon}
-      </span>
+      />
 
-      <div className="flex-1 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1">
         {title && <p className="font-semibold">{title}</p>}
         <div>{children}</div>
       </div>
@@ -93,9 +114,9 @@ export function Alert({
           type="button"
           onClick={onDismiss}
           aria-label="Bildirimi kapat"
-          className="rounded p-1 text-current opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          className="rounded-md p-1 text-current opacity-75 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1"
         >
-          <span aria-hidden="true">✕</span>
+          <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
     </div>

@@ -2,6 +2,7 @@ export { Alert, type AlertProps, type AlertVariant } from "./Alert";
 export { Badge, type BadgeProps, type BadgeVariant } from "./Badge";
 export {
   Button,
+  buttonVariants,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,

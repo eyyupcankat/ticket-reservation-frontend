@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -25,6 +26,13 @@ interface NavItem {
   label: string;
 }
 
+/**
+ * Koyu antrasit (`bg-matchday`) yüzeydeki etkileşimli öğeler için ortak klavye odak halkası.
+ * Açık yüzeydeki crimson odak halkası yerine koyu zeminde yüksek kontrastlı beyaz halka kullanılır.
+ */
+const DARK_FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-matchday";
+
 function getNavigationItems(user: NavbarUser | null | undefined): NavItem[] {
   const items: NavItem[] = [
     { href: "/matches", label: "Maçlar" },
@@ -49,12 +57,17 @@ function getNavigationItems(user: NavbarUser | null | undefined): NavItem[] {
 }
 
 /**
- * Süper Lig Bilet uygulaması responsive üst gezinme çubuğu (Navbar).
+ * Süper Lig Bilet uygulaması "Matchday Editorial" koyu antrasit üst gezinme çubuğu (Navbar).
  *
  * Mimari Notlar:
- * - `'use client'` sınırı mobil menü aç/kapa durumu ve aktif rota vurgulama (`usePathname`) içindir.
+ * - `'use client'` sınırı mobil menü aç/kapa durumu (`useState`) ve aktif rota vurgulama
+ *   (`usePathname`) kancaları nedeniyle zorunludur.
+ * - Aktif sekme, `aria-current="page"` erişilebilirlik niteliğine ek olarak `bg-brand`
+ *   alt çizgi göstergesiyle görsel olarak ayrıştırılır.
  * - Rol tabanlı menü bağlantıları yalnızca UX iyileştirmesidir; gerçek yetkilendirme her zaman
  *   Spring Boot backend tarafından zorunlu kılınır.
+ *
+ * @param props.user - Oturum açmış kullanıcı bilgisi veya anonim durumda `null`.
  */
 export function Navbar({ user = null }: NavbarProps) {
   const pathname = usePathname() ?? "";
@@ -66,61 +79,92 @@ export function Navbar({ user = null }: NavbarProps) {
     pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-950/95">
+    <header className="sticky top-0 z-40 border-b border-matchday-border bg-matchday text-ink-inverse">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-zinc-100"
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg text-base font-bold tracking-tight text-ink-inverse",
+            DARK_FOCUS_RING,
+          )}
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-black text-white"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-xs font-extrabold tracking-tight text-white"
           >
             SL
           </span>
-          <span>Süper Lig Bilet</span>
+          <span className="font-semibold tracking-tight text-ink-inverse">
+            Süper Lig Bilet
+          </span>
         </Link>
 
         <nav
           aria-label="Ana navigasyon"
           className="hidden items-center gap-1 md:flex"
         >
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={cn(
-                "rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
-                isActive(item.href)
-                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                  : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100",
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  DARK_FOCUS_RING,
+                  active
+                    ? "bg-matchday-elevated text-ink-inverse"
+                    : "text-ink-inverse-muted hover:bg-matchday-elevated hover:text-ink-inverse",
+                )}
+              >
+                {item.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand"
+                  />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
           {user ? (
             <Link
               href="/profile"
-              className="rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className={cn(
+                "inline-flex items-center gap-2 rounded-lg border border-matchday-border bg-matchday-elevated px-3 py-2 text-sm font-medium text-ink-inverse transition-colors hover:border-ink-inverse-muted/40",
+                DARK_FOCUS_RING,
+              )}
             >
-              {user.name}
+              {/* Dekoratif kullanıcı ikonu aria-hidden ile gizlenir; linkin erişilebilir adı yalnız user.name kalır */}
+              <User
+                className="size-4 shrink-0 text-ink-inverse-muted"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{user.name}</span>
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium text-ink-inverse-muted transition-colors hover:bg-matchday-elevated hover:text-ink-inverse",
+                  DARK_FOCUS_RING,
+                )}
               >
                 Giriş Yap
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className={cn(
+                  "rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover active:bg-brand-active",
+                  DARK_FOCUS_RING,
+                )}
               >
                 Kayıt Ol
               </Link>
@@ -134,53 +178,83 @@ export function Navbar({ user = null }: NavbarProps) {
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-navigation"
           aria-label="Menüyü aç veya kapat"
-          className="inline-flex items-center justify-center rounded-lg border border-zinc-200 p-2 text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 md:hidden dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className={cn(
+            "inline-flex items-center justify-center rounded-lg border border-matchday-border bg-matchday-elevated p-2 text-ink-inverse transition-colors hover:border-ink-inverse-muted/40 md:hidden",
+            DARK_FOCUS_RING,
+          )}
         >
-          <span aria-hidden="true" className="text-base leading-none">
-            {isMobileMenuOpen ? "✕" : "☰"}
-          </span>
+          {isMobileMenuOpen ? (
+            <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Menu className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {isMobileMenuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-zinc-200 bg-white px-4 py-3 md:hidden dark:border-zinc-800 dark:bg-zinc-950"
+          className="border-t border-matchday-border bg-matchday-elevated px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const active = isActive(item.href);
 
-            <div className="mt-2 flex flex-col gap-1 border-t border-zinc-100 pt-2 dark:border-zinc-800">
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={cn(
+                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    DARK_FOCUS_RING,
+                    active
+                      ? "border-l-2 border-brand bg-matchday text-ink-inverse"
+                      : "text-ink-inverse-muted hover:bg-matchday hover:text-ink-inverse",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+
+            <div className="mt-2 flex flex-col gap-1 border-t border-matchday-border pt-2">
               {user ? (
                 <Link
                   href="/profile"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-inverse transition-colors hover:bg-matchday",
+                    DARK_FOCUS_RING,
+                  )}
                 >
-                  Profil ({user.name})
+                  <User
+                    className="size-4 shrink-0 text-ink-inverse-muted"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>Profil ({user.name})</span>
                 </Link>
               ) : (
                 <>
                   <Link
                     href="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium text-ink-inverse-muted transition-colors hover:bg-matchday hover:text-ink-inverse",
+                      DARK_FOCUS_RING,
+                    )}
                   >
                     Giriş Yap
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="rounded-lg bg-emerald-600 px-3 py-2 text-center text-sm font-medium text-white hover:bg-emerald-700"
+                    className={cn(
+                      "rounded-lg bg-brand px-3 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-brand-hover active:bg-brand-active",
+                      DARK_FOCUS_RING,
+                    )}
                   >
                     Kayıt Ol
                   </Link>

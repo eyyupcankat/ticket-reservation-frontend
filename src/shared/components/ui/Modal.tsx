@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useId, type ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 
@@ -25,11 +26,13 @@ export interface ModalProps {
  * Erişilebilir diyalog penceresi (Modal).
  *
  * Neden `'use client'` sınırı burada?
- * - Tarayıcı klavye olayını (`keydown` → `Escape`) dinlemek ve modal açıkken arka sayfanın
+ * - Tarayıcı klavye olayını (`keydown` -> `Escape`) dinlemek ve modal açıkken arka sayfanın
  *   kaymasını kilitlemek (`document.body.style.overflow`) için `useEffect` kullanır.
  * - Bu etkileşimler yalnızca tarayıcı ortamında çalışır.
  *
- * Erişilebilirlik & Durum Geçişleri:
+ * Görsel Sözleşme ("Matchday Editorial") & Durum Geçişleri:
+ * - Karartma perdesi `bg-matchday/60`, diyalog paneli `rounded-xl border border-line bg-surface shadow-lg`
+ *   semantik token'larını kullanır.
  * - `isOpen=false` iken DOM'a hiç basılmaz (`return null`).
  * - Açıkken `role="dialog"`, `aria-modal="true"`, `aria-labelledby` ve varsa `aria-describedby` taşır.
  * - `Escape` tuşuna basıldığında `onClose` tetiklenir ve bileşen kapanırken listener temizlenir.
@@ -74,7 +77,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-matchday/60 p-4 backdrop-blur-xs"
       onClick={(event) => {
         // Yalnızca dış karartma katmanına tıklandığında kapat (iç panele tıklamaları yutma)
         if (closeOnBackdropClick && event.target === event.currentTarget) {
@@ -88,23 +91,20 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "w-full max-w-lg rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950",
+          "w-full max-w-lg rounded-xl border border-line bg-surface shadow-lg",
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-100 p-5 dark:border-zinc-800">
+        <div className="flex items-start justify-between gap-4 border-b border-line p-5">
           <div className="space-y-1">
             <h2
               id={titleId}
-              className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+              className="text-base font-semibold leading-snug text-ink"
             >
               {title}
             </h2>
             {description && (
-              <p
-                id={descriptionId}
-                className="text-sm text-zinc-500 dark:text-zinc-400"
-              >
+              <p id={descriptionId} className="text-sm text-ink-secondary">
                 {description}
               </p>
             )}
@@ -114,16 +114,16 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Modalı kapat"
-            className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
-            <span aria-hidden="true">✕</span>
+            <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5">{children}</div>
+        <div className="p-5 text-sm text-ink">{children}</div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-zinc-100 px-5 py-3.5 dark:border-zinc-800">
+          <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">
             {footer}
           </div>
         )}

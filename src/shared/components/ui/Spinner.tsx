@@ -1,6 +1,27 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
-export type SpinnerSize = "sm" | "md" | "lg";
+/**
+ * Spinner boyut varyantları (`cva` ile tip güvenli ölçekleme).
+ * Tüm ikonlar tasarım sistemine uygun olarak `lucide-react` `Loader2` SVG'si ile çizilir.
+ */
+const spinnerVariants = cva("shrink-0 animate-spin", {
+  variants: {
+    size: {
+      sm: "size-4",
+      md: "size-5",
+      lg: "size-8",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+  },
+});
+
+export type SpinnerSize = NonNullable<
+  VariantProps<typeof spinnerVariants>["size"]
+>;
 
 export interface SpinnerProps {
   /** Spinner boyutu (varsayılan: "md") */
@@ -15,19 +36,16 @@ export interface SpinnerProps {
   className?: string;
 }
 
-const SIZE_CLASSES: Record<SpinnerSize, string> = {
-  sm: "h-4 w-4 border-2",
-  md: "h-6 w-6 border-2",
-  lg: "h-10 w-10 border-[3px]",
-};
-
 /**
  * Asenkron yükleme durumlarını gösteren erişilebilir dönen gösterge (Spinner).
  *
  * Neden var?
  * - Server Component'lerde de sıfır istemci JS maliyetiyle render edilebilir (`'use client'` gerektirmez).
- * - Tek başına kullanıldığında `role="status"` ile ekran okuyuculara yüklenme bilgisini iletir;
- *   buton içinde kullanıldığında `decorative={true}` ile görsel destek sağlar.
+ * - Tek başına kullanıldığında `role="status"` ve `aria-live="polite"` ile ekran okuyuculara
+ *   yüklenme bilgisini iletir; buton içinde kullanıldığında `decorative={true}` ile yalnızca görsel
+ *   destek sağlar.
+ * - Ham CSS kenarlık hilesi yerine `lucide-react` `Loader2` (`strokeWidth={1.75}`) kullanarak
+ *   tüm uygulama ikonografisiyle tutarlı çizgi ağırlığı sunar.
  */
 export function Spinner({
   size = "md",
@@ -37,13 +55,10 @@ export function Spinner({
 }: SpinnerProps) {
   if (decorative) {
     return (
-      <span
+      <Loader2
         aria-hidden="true"
-        className={cn(
-          "inline-block animate-spin rounded-full border-current border-t-transparent",
-          SIZE_CLASSES[size],
-          className,
-        )}
+        strokeWidth={1.75}
+        className={cn(spinnerVariants({ size }), className)}
       />
     );
   }
@@ -54,12 +69,10 @@ export function Spinner({
       aria-live="polite"
       className={cn("inline-flex items-center gap-2", className)}
     >
-      <span
+      <Loader2
         aria-hidden="true"
-        className={cn(
-          "inline-block animate-spin rounded-full border-current border-t-transparent",
-          SIZE_CLASSES[size],
-        )}
+        strokeWidth={1.75}
+        className={spinnerVariants({ size })}
       />
       <span className="sr-only">{label}</span>
     </span>
