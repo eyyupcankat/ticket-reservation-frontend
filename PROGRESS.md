@@ -13,8 +13,10 @@ ticket-reservation-frontend/
 ├── .env.example                      # Herkese açık güvenli konfigürasyon şablonu (ASLA secret içermez)
 ├── docs/
 │   ├── api-contract.md               # Backend REST + GraphQL + Error + SeatCode sözleşmesi
+│   ├── design-system.md              # Süper Lig görsel tasarım sistemi, token'lar & gerçek stadyum lisansları
 │   └── tasks/
 │       ├── stage-01-foundation-and-api-core.md
+│       ├── stage-01b-design-system-and-visual-identity.md
 │       ├── stage-02-auth-and-security.md           (Sırası gelince oluşturulacak)
 │       ├── stage-03-matches-and-venues.md          (Sırası gelince oluşturulacak)
 │       ├── stage-04-stadium-map-and-builder.md     (Sırası gelince oluşturulacak)
@@ -86,6 +88,7 @@ ticket-reservation-frontend/
 - [ ] **Zero Client-Side Secret:** Frontend kodunda ve `.env.example` / `.env.local` dosyalarında asla gizli anahtar/parola tutulmayacak.
 - [ ] **2 Kademeli Stadyum Performansı & `seatCode` Tutarlılığı:** 50.000 koltuk tek seferde DOM'a basılmayacak; Stadium Builder çıktısı hem MongoDB `layoutJson` hem de `POST /api/v1/seats/bulk` (`sectionCode-rowLabel-seatNo`) formatıyla %100 uyumlu olacak.
 - [ ] **Erişilebilirlik (a11y) & Açık Hata Geri Bildirimi:** Koltuk durumları yalnızca renkle değil ikon/etiketle de ayrıştırılacak; `409 Conflict`, `429 Too Many Requests` ve `503 Service Unavailable` yanıtları kullanıcıya anlaşılır Türkçe mesajlarla gösterilecek.
+- [ ] **Tek Kaynak Tasarım Sistemi & Gerçek Stadyum Görselleri (Sıfır AI Slop):** Tüm renk token'ları, tipografi (`tabular-nums`), ikon seti (`lucide-react`) ve bileşen kuralları `docs/design-system.md` üzerinden yönetilecek; stadyumlar için asla AI-generated görsel kullanılmayacak, yalnızca gerçek ve açık lisanslı stadyum fotoğrafları (`public/images/stadiums/`) kullanılacak.
 
 ---
 
@@ -98,6 +101,11 @@ ticket-reservation-frontend/
 * [x] **1.4 Backend Sözleşme Tipleri & Merkezi Hata Eşleyici (`ApiError`):** `ControllerResponse<T>`, `PageResponse<T>`, `ApiError<T>`, tüm backend enum'ları ve `errorCode` → Türkçe kullanıcı mesajı eşleyici + birim testleri.
 * [x] **1.5 HTTP İstemcisi, Single-Flight JWT Refresh & `Idempotency-Key` Altyapısı:** Merkezi `apiClient` (`ControllerResponse` unwrap, `Authorization: Bearer` enjeksiyonu, eşzamanlı 401'leri tek refresh çağrısında birleştirme, fail-secure logout, `Idempotency-Key` üretici) ve kapsamlı MSW testleri.
 * [x] **1.6 Global Providers & Uygulama Kabuğu (App Shell):** `QueryClientProvider` (TanStack Query), `AuthProvider`, `ToastProvider`, responsive `Navbar` / `Footer` ve `ErrorBoundary` kurulumu + render testleri.
+
+### 🎯 AŞAMA 1B: Süper Lig Görsel Tasarım Sistemi & UI Rafinasyonu
+* [ ] **1B.1 Tasarım Sözleşmesi (`docs/design-system.md`), Semantic Token'lar & Tipografi:** Sıfır AI-slop kuralları, Tailwind v4 `@theme` semantic renk token'ları (`globals.css` — stadyum koltuk durumları dahil) ve `Plus Jakarta Sans` + `JetBrains Mono` (`tabular-nums`) font eşleşmesi.
+* [ ] **1B.2 İkon & Atomik UI Yükseltmesi (`lucide-react` + `cva` + `tailwind-merge`):** `cn()` yardımcısının `clsx` + `tailwind-merge` ile güçlendirilmesi; atomik UI (`Button`, `Input`, `Badge`, `Card`, `Alert`, `Modal`, `ToastProvider`) ve `Navbar`/`Footer` bileşenlerinin tasarım sistemine ve SVG ikonlara yükseltilmesi + testlerin doğrulanması.
+* [ ] **1B.3 Gerçek Stadyum Görselleri & Maç Günü Ana Sayfa Kabuğu:** Açık lisanslı (Wikimedia Commons CC) gerçek Süper Lig stadyum fotoğraflarının `public/images/stadiums/` altına alınması + lisans kaydı, sıfır-slop maç günü vitrin ana sayfası ve canlı tarayıcı (`localhost:3000`) görsel doğrulaması.
 
 ### 🎯 AŞAMA 2: Kimlik Doğrulama, RBAC & 2FA Hesap Güvenliği
 * [ ] **2.1 Auth Store & Oturum Yönetimi:** Bellek/session yönetimi, `/api/v1/auth/me` oturum hidrasyonu, rol yardımcıları (`USER`, `ORGANIZER`, `ADMIN`) ve `RoleGuard` bileşeni + testleri.
