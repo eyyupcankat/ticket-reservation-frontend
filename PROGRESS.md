@@ -104,7 +104,7 @@ ticket-reservation-frontend/
 
 ### 🎯 AŞAMA 1B: Süper Lig Görsel Tasarım Sistemi & UI Rafinasyonu
 * [x] **1B.1 Tasarım Sözleşmesi (`docs/design-system.md`), Semantic Token'lar & Tipografi:** Sıfır AI-slop kuralları, Tailwind v4 `@theme` semantic renk token'ları (`globals.css` — stadyum koltuk durumları dahil) ve `Plus Jakarta Sans` + `JetBrains Mono` (`tabular-nums`) font eşleşmesi.
-* [ ] **1B.2 İkon & Atomik UI Yükseltmesi (`lucide-react` + `cva` + `tailwind-merge`):** `cn()` yardımcısının `clsx` + `tailwind-merge` ile güçlendirilmesi; atomik UI (`Button`, `Input`, `Badge`, `Card`, `Alert`, `Modal`, `ToastProvider`) ve `Navbar`/`Footer` bileşenlerinin tasarım sistemine ve SVG ikonlara yükseltilmesi + testlerin doğrulanması.
+* [x] **1B.2 İkon & Atomik UI Yükseltmesi (`lucide-react` + `cva` + `tailwind-merge`):** `cn()` yardımcısının `clsx` + `tailwind-merge` ile güçlendirilmesi; atomik UI (`Button`, `Input`, `Badge`, `Card`, `Alert`, `Modal`, `ToastProvider`) ve `Navbar`/`Footer` bileşenlerinin tasarım sistemine ve SVG ikonlara yükseltilmesi + testlerin doğrulanması.
 * [ ] **1B.3 Gerçek Stadyum Görselleri & Maç Günü Ana Sayfa Kabuğu:** Açık lisanslı (Wikimedia Commons CC) gerçek Süper Lig stadyum fotoğraflarının `public/images/stadiums/` altına alınması + lisans kaydı, sıfır-slop maç günü vitrin ana sayfası ve canlı tarayıcı (`localhost:3000`) görsel doğrulaması.
 
 ### 🎯 AŞAMA 2: Kimlik Doğrulama, RBAC & 2FA Hesap Güvenliği

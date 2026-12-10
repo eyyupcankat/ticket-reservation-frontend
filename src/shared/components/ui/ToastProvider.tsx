@@ -1,6 +1,14 @@
 "use client";
 
 import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import {
   createContext,
   useCallback,
   useContext,
@@ -37,14 +45,48 @@ export interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-const TOAST_STYLES: Record<ToastVariant, string> = {
-  info: "border-blue-200 bg-white text-blue-900 dark:border-blue-900 dark:bg-zinc-900 dark:text-blue-200",
-  success:
-    "border-emerald-200 bg-white text-emerald-900 dark:border-emerald-900 dark:bg-zinc-900 dark:text-emerald-200",
-  warning:
-    "border-amber-200 bg-white text-amber-900 dark:border-amber-900 dark:bg-zinc-900 dark:text-amber-200",
-  error:
-    "border-red-200 bg-white text-red-900 dark:border-red-900 dark:bg-zinc-900 dark:text-red-200",
+interface ToastVariantConfig {
+  accentClassName: string;
+  iconClassName: string;
+  titleClassName: string;
+  Icon: LucideIcon;
+  role: "alert" | "status";
+}
+
+/**
+ * Her toast varyantı için sol kenar vurgu çizgisi (`status-*`), durum ikonu ve
+ * ARIA rolü eşlemesi. Kart gövdesi daima yüksek kontrastlı `bg-surface` ve
+ * `border-line` üzerinde sunulur.
+ */
+const TOAST_VARIANT_CONFIG: Record<ToastVariant, ToastVariantConfig> = {
+  info: {
+    accentClassName: "border-l-status-info",
+    iconClassName: "text-status-info",
+    titleClassName: "text-status-info-ink",
+    Icon: Info,
+    role: "status",
+  },
+  success: {
+    accentClassName: "border-l-status-success",
+    iconClassName: "text-status-success",
+    titleClassName: "text-status-success-ink",
+    Icon: CheckCircle2,
+    role: "status",
+  },
+  warning: {
+    accentClassName: "border-l-status-warning",
+    iconClassName: "text-status-warning",
+    titleClassName: "text-status-warning-ink",
+    Icon: AlertTriangle,
+    role: "alert",
+  },
+  error: {
+    accentClassName: "border-l-status-danger",
+    iconClassName: "text-status-danger",
+    titleClassName: "text-status-danger-ink",
+    Icon: AlertCircle,
+    role: "alert",
+  },
 };
 
 const DEFAULT_DURATION_MS = 5000;
@@ -56,6 +98,7 @@ const DEFAULT_DURATION_MS = 5000;
  * - Aktif bildirim listesini React state'inde tutar ve otomatik kapanma zamanlayıcılarını yönetir.
  * - `aria-live="polite"` bölgesi içinde `error`/`warning` için `role="alert"`,
  *   `info`/`success` için `role="status"` kullanarak ekran okuyucu uyumluluğunu sağlar.
+ * - Bileşen unmount edildiğinde aktif `setTimeout` referanslarını temizleyerek bellek sızıntısını önler.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -127,33 +170,50 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-atomic="false"
         className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2"
       >
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            role={
-              toast.variant === "error" || toast.variant === "warning"
-                ? "alert"
-                : "status"
-            }
-            className={cn(
-              "pointer-events-auto flex items-start justify-between gap-3 rounded-lg border p-4 text-sm shadow-lg",
-              TOAST_STYLES[toast.variant],
-            )}
-          >
-            <div className="space-y-0.5">
-              {toast.title && <p className="font-semibold">{toast.title}</p>}
-              <p>{toast.message}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => dismissToast(toast.id)}
-              aria-label="Bildirimi kapat"
-              className="rounded p-1 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+        {toasts.map((toast) => {
+          const {
+            accentClassName,
+            iconClassName,
+            titleClassName,
+            Icon,
+            role,
+          } = TOAST_VARIANT_CONFIG[toast.variant];
+
+          return (
+            <div
+              key={toast.id}
+              role={role}
+              className={cn(
+                "pointer-events-auto flex items-start gap-3 rounded-lg border border-line border-l-4 bg-surface p-4 text-sm text-ink shadow-lg",
+                accentClassName,
+              )}
             >
-              <span aria-hidden="true">✕</span>
-            </button>
-          </div>
-        ))}
+              <Icon
+                className={cn("mt-0.5 size-5 shrink-0", iconClassName)}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+
+              <div className="min-w-0 flex-1 space-y-0.5">
+                {toast.title && (
+                  <p className={cn("font-semibold", titleClassName)}>
+                    {toast.title}
+                  </p>
+                )}
+                <p className="text-ink-secondary">{toast.message}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => dismissToast(toast.id)}
+                aria-label="Bildirimi kapat"
+                className="rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1"
+              >
+                <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { Component, type ReactNode } from "react";
 import { Button } from "@/shared/components/ui";
 
@@ -23,6 +24,8 @@ interface ErrorBoundaryState {
  *   `componentDidCatch` yaşam döngüsü metotlarının henüz hook karşılığı yoktur.
  * - Tüm sayfanın beyaz ekrana düşmesini engeller ve kullanıcıya kontrollü bir "Tekrar Dene"
  *   kurtarma aksiyonu sunar (Spring'deki global fallback hata görünümü karşılığı).
+ * - Görsel geri bildirim, tasarım sisteminin semantik `status-danger-*` token'ları ve
+ *   `lucide-react` `AlertTriangle` ikonuyla (renk + ikon erişilebilirlik kuralı) sunulur.
  */
 export class ErrorBoundary extends Component<
   ErrorBoundaryProps,
@@ -51,12 +54,19 @@ export class ErrorBoundary extends Component<
       return (
         <div
           role="alert"
-          className="mx-auto my-12 max-w-lg rounded-xl border border-red-200 bg-red-50/70 p-6 text-center dark:border-red-900 dark:bg-red-950/30"
+          className="mx-auto my-12 max-w-lg rounded-xl border border-status-danger-border bg-status-danger-soft p-6 text-center"
         >
-          <h2 className="text-lg font-semibold text-red-900 dark:text-red-200">
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-status-danger-border bg-surface">
+            <AlertTriangle
+              className="size-6 text-status-danger"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </div>
+          <h2 className="text-lg font-semibold tracking-tight text-status-danger-ink">
             {this.props.fallbackTitle ?? "Bir şeyler ters gitti"}
           </h2>
-          <p className="mt-2 text-sm text-red-800 dark:text-red-300">
+          <p className="mt-2 text-sm leading-relaxed text-status-danger-ink/90">
             Bu ekran yüklenirken beklenmeyen bir hata oluştu. İşlemi yeniden
             deneyebilir veya ana sayfaya dönebilirsiniz.
           </p>

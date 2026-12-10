@@ -27,12 +27,12 @@ Aşama 1 ile kurulan sağlam teknik çekirdeğin (Strict TypeScript, `httpClient
 ---
 
 ### Görev 1B.2: İkon & Atomik UI Yükseltmesi (`src/shared/components/`)
-- [ ] 1. **`cn()` Güçlendirmesi (`src/shared/lib/cn.ts`):**
+- [x] 1. **`cn()` Güçlendirmesi (`src/shared/lib/cn.ts`):**
   - `clsx` + `tailwind-merge` ile çakışan Tailwind sınıflarını güvenle çözen `cn()` implementasyonu + birim testi (`cn.test.ts`).
-- [ ] 2. **Atomik UI & Layout Rafinasyonu (`lucide-react` + `cva` + Semantic Tokens):**
+- [x] 2. **Atomik UI & Layout Rafinasyonu (`lucide-react` + `cva` + Semantic Tokens):**
   - `Button`, `Input`, `Badge`, `Card`, `Alert`, `Modal`, `Spinner`, `ToastProvider`: Ham Unicode karakterlerin `lucide-react` SVG ikonlarıyla değiştirilmesi; `cva` ve semantik token'larla keskin, tutarlı görsel stil.
   - `Navbar` & `Footer`: Koyu antrasit "Matchday" üst bar, keskin aktif sekme göstergesi, `lucide-react` ikonlu mobil menü ve temiz alt bilgi çubuğu.
-- [ ] 3. **TDD Doğrulama:**
+- [x] 3. **TDD Doğrulama:**
   - Mevcut tüm 58 testin + yeni `cn.test.ts` testlerinin 0 hata ve erişilebilirlik regresyonu olmadan yeşil geçmesi.
 
 ---

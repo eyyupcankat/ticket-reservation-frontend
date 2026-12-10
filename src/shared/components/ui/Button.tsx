@@ -1,9 +1,57 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/shared/lib/cn";
 import { Spinner } from "./Spinner";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
-export type ButtonSize = "sm" | "md" | "lg";
+/**
+ * "Matchday Editorial" tasarım sistemi için `cva` tabanlı buton stil varyantları.
+ *
+ * Neden dışa aktarılıyor (`export const buttonVariants`)?
+ * - Next.js `<Link>` veya `<a>` öğelerinin buton görünümü alması gerektiğinde
+ *   `<Button>` içine `<Link>` gömmek (geçersiz HTML) yerine doğrudan
+ *   `className={cn(buttonVariants({ variant: "primary", size: "md" }))}` kullanılabilir.
+ * - `matchday` varyantı `#0A0D12` koyu antrasit yüzeylerde yüksek kontrast ve beyaz odak
+ *   halkası (`focus-visible:ring-white focus-visible:ring-offset-matchday`) sağlar; `cn()` içindeki
+ *   `tailwind-merge` tabandaki `focus-visible:ring-focus` sınıfını otomatik olarak ezer.
+ */
+export const buttonVariants = cva(
+  [
+    "inline-flex items-center justify-center rounded-lg font-medium transition-colors",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
+    "disabled:cursor-not-allowed disabled:opacity-60",
+  ],
+  {
+    variants: {
+      variant: {
+        primary:
+          "bg-brand text-white hover:bg-brand-hover active:bg-brand-active",
+        secondary:
+          "border border-line-strong bg-surface text-ink hover:bg-surface-subtle",
+        danger: "bg-status-danger text-white hover:bg-status-danger-ink",
+        ghost:
+          "bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink",
+        matchday:
+          "border border-white/25 bg-white/10 text-ink-inverse hover:bg-white/20 focus-visible:ring-white focus-visible:ring-offset-matchday",
+      },
+      size: {
+        sm: "h-8 px-3 text-xs gap-1.5",
+        md: "h-10 px-4 text-sm gap-2",
+        lg: "h-12 px-6 text-base gap-2.5",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+      size: "md",
+    },
+  },
+);
+
+export type ButtonVariant = NonNullable<
+  VariantProps<typeof buttonVariants>["variant"]
+>;
+export type ButtonSize = NonNullable<
+  VariantProps<typeof buttonVariants>["size"]
+>;
 
 export interface ButtonProps extends ComponentProps<"button"> {
   /** Görsel hiyerarşi varyantı (varsayılan: "primary") */
@@ -19,23 +67,6 @@ export interface ButtonProps extends ComponentProps<"button"> {
   /** `isLoading=true` iken gösterilecek alternatif metin (verilmezse `children` korunur) */
   loadingText?: string;
 }
-
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500 disabled:bg-emerald-400",
-  secondary:
-    "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 focus-visible:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
-  danger:
-    "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 disabled:bg-red-400",
-  ghost:
-    "bg-transparent text-zinc-700 hover:bg-zinc-100 focus-visible:ring-zinc-500 dark:text-zinc-200 dark:hover:bg-zinc-800",
-};
-
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
-  lg: "h-12 px-6 text-base gap-2.5",
-};
 
 /**
  * Uygulama geneli erişilebilir temel Buton bileşeni.
@@ -67,14 +98,7 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading ? true : undefined}
-      className={cn(
-        "inline-flex items-center justify-center rounded-lg font-medium transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-        "disabled:cursor-not-allowed disabled:opacity-60",
-        VARIANT_CLASSES[variant],
-        SIZE_CLASSES[size],
-        className,
-      )}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...rest}
     >
       {isLoading && <Spinner size="sm" decorative />}
