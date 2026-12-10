@@ -17,8 +17,8 @@ ticket-reservation-frontend/
 │   └── tasks/
 │       ├── stage-01-foundation-and-api-core.md
 │       ├── stage-01b-design-system-and-visual-identity.md
-│       ├── stage-02-auth-and-security.md           (Sırası gelince oluşturulacak)
-│       ├── stage-03-matches-and-venues.md          (Sırası gelince oluşturulacak)
+│       ├── stage-02-auth-and-security.md
+│       ├── stage-03-matches-and-venues.md
 │       ├── stage-04-stadium-map-and-builder.md     (Sırası gelince oluşturulacak)
 │       ├── stage-05-checkout-and-tickets.md        (Sırası gelince oluşturulacak)
 │       ├── stage-06-organizer-and-admin.md         (Sırası gelince oluşturulacak)
