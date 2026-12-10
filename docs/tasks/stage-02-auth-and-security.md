@@ -79,11 +79,11 @@ Aşama 1'de kurulan `httpClient` (Single-Flight JWT Refresh), `defaultTokenStora
 ---
 
 ### Görev 2.5: Profil Yönetimi (`PUT /api/v1/users/{id}`)
-- [ ] 1. **Profil Sayfası (`/profile` — `RoleGuard` ile korumalı):**
+- [x] 1. **Profil Sayfası (`/profile` — `RoleGuard` ile korumalı):**
   - Hesap durum rozetleri (`Badge`): Rol (`USER` / `ORGANIZER` / `ADMIN`), Onay durumu (`isVerified`), Hesap Askı (`isSuspended` → açık `Alert variant="error"` uyarı bandı), Hakediş Dondurma (`isPayoutFrozen` → açık uyarı).
   - İsim ve telefon numarası düzenleme formu (`react-hook-form` + Zod) → `PUT /api/v1/users/{id}` → başarıda `["auth", "me"]` cache güncellemesi ve başarı `Toast`.
   - Organizatör ise maskeli KVKK özeti (`identityMasked`, `ibanMasked`) salt-okunur önizlemesi.
-- [ ] 2. **TDD Doğrulama & Aşama 2 Finalizasyonu:**
+- [x] 2. **TDD Doğrulama & Aşama 2 Finalizasyonu:**
   - Profil formu güncelleme, `isSuspended`/`isVerified`/`isPayoutFrozen` rozet/uyarı render testleri.
   - `npm run typecheck && npm run lint && npm test && npm run build` 0 hata + canlı Chrome doğrulaması + `feat/stage-02-auth-security` → `main` merge.
 

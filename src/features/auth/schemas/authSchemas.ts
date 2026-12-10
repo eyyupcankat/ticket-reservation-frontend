@@ -146,8 +146,31 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 
+/**
+ * Profil güncelleme (`PUT /api/v1/users/{id}`) formu Zod doğrulama şeması.
+ *
+ * Spring Boot Karşılığı & Normalizasyon:
+ * - Backend'deki `@Valid UpdateUserRequestDto` (Jakarta Bean Validation) kurallarını
+ *   istemci tarafında karşılar: `name` zorunlu (2–100 karakter), `phoneNumber` opsiyoneldir.
+ * - Telefon numarası boş bırakıldığında `zodResolver` ile tip uyumunu bozmamak için string
+ *   olarak kalır; submit anında `normalizeOptionalPhoneNumber(value) ?? null` dönüşümü ile
+ *   backend'e temizlenmiş string (`+905551234567`) veya `null` gönderilir.
+ */
+export const updateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Ad soyad en az 2 karakter olmalıdır.")
+    .max(100, "Ad soyad en fazla 100 karakter olabilir."),
+  phoneNumber: z.string().refine((value) => {
+    const normalized = normalizeOptionalPhoneNumber(value);
+    return normalized === undefined || OPTIONAL_PHONE_PATTERN.test(normalized);
+  }, "Geçerli bir telefon numarası girin (örn: +90 555 123 45 67)."),
+});
+
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;

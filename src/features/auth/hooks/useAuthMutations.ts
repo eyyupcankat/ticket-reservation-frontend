@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { defaultTokenStorage, type ApiClientError } from "@/shared/api";
 import { useToast } from "@/shared/components/ui";
 import { clearCooldownStorage } from "@/shared/hooks";
-import type { AuthResponseDto } from "@/shared/types";
+import type { AuthResponseDto, UserResponseDto } from "@/shared/types";
 import { authApi } from "../api/authApi";
 import {
   clearPendingResetEmail,
@@ -18,6 +18,7 @@ import type {
   LoginRequestDto,
   RegisterRequestDto,
   ResetPasswordRequestDto,
+  UpdateUserProfileRequestDto,
 } from "../types/authTypes";
 import { AUTH_ME_QUERY_KEY } from "./useAuth";
 
@@ -231,6 +232,47 @@ export function useChangePasswordMutation() {
           "Güvenliğiniz için tüm cihazlardaki oturumlarınız sonlandırıldı. Yeni şifrenizle giriş yapın.",
       });
       router.replace("/login?reason=password-changed");
+    },
+  });
+}
+
+export interface UpdateProfileMutationVariables {
+  /** Güncellenecek kullanıcının UUID kimliği (`PUT /api/v1/users/{id}`) */
+  userId: string;
+  /** İsim ve normalize edilmiş telefon (`string | null`) yükü */
+  payload: UpdateUserProfileRequestDto;
+}
+
+/**
+ * Kullanıcı profil güncelleme (`PUT /api/v1/users/{id}`) mutasyon kancası.
+ *
+ * Tek Gerçek Kaynak (SSOT) Önbellek Senkronizasyonu:
+ * - Backend `200 OK` ile güncel `UserResponseDto` döndüğünde
+ *   `queryClient.setQueryData(AUTH_ME_QUERY_KEY, updatedUser)` çağrılır;
+ *   böylece ikinci bir `/api/v1/auth/me` isteğine gerek kalmadan `ProfileView`
+ *   ve `AppNavbar` üzerindeki kullanıcı adı ve bilgiler anında güncellenir.
+ * - Başarı durumunda kullanıcıya `Toast` bildirimi gösterilir; `400`/`403`/`429`
+ *   gibi hatalar form katmanında alan bazlı veya `Alert` ile işlenmek üzere fırlatılır.
+ */
+export function useUpdateProfileMutation() {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+
+  return useMutation<
+    UserResponseDto,
+    ApiClientError,
+    UpdateProfileMutationVariables
+  >({
+    networkMode: "always",
+    mutationFn: ({ userId, payload }) =>
+      authApi.updateUserProfile(userId, payload),
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(AUTH_ME_QUERY_KEY, updatedUser);
+      showToast({
+        variant: "success",
+        title: "Profil Güncellendi",
+        message: "Ad soyad ve iletişim bilgileriniz başarıyla kaydedildi.",
+      });
     },
   });
 }

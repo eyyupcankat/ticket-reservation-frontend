@@ -6,6 +6,7 @@ import {
   normalizeOptionalPhoneNumber,
   registerSchema,
   resetPasswordSchema,
+  updateProfileSchema,
 } from "../schemas/authSchemas";
 
 describe("authSchemas (Zod Doğrulama Şemaları)", () => {
@@ -202,6 +203,64 @@ describe("authSchemas (Zod Doğrulama Şemaları)", () => {
         const fields = result.error.flatten().fieldErrors;
         expect(fields.currentPassword).toBeDefined();
         expect(fields.otpCode).toBeDefined();
+      }
+    });
+  });
+
+  describe("updateProfileSchema", () => {
+    it("geçerli ad soyad ve formatlı telefon numarasını kabul eder, adı kırpar", () => {
+      const result = updateProfileSchema.safeParse({
+        name: "  Mehmet Yıldız  ",
+        phoneNumber: "+90 (532) 111-22-33",
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.name).toBe("Mehmet Yıldız");
+      }
+    });
+
+    it("boş bırakılan telefon numarasını geçerli kabul eder", () => {
+      expect(
+        updateProfileSchema.safeParse({
+          name: "Mehmet Yıldız",
+          phoneNumber: "",
+        }).success,
+      ).toBe(true);
+      expect(
+        updateProfileSchema.safeParse({
+          name: "Mehmet Yıldız",
+          phoneNumber: "   ",
+        }).success,
+      ).toBe(true);
+    });
+
+    it("kısa/boş/aşırı uzun ad soyad ve geçersiz telefon numarasını reddeder", () => {
+      const shortName = updateProfileSchema.safeParse({
+        name: "A",
+        phoneNumber: "",
+      });
+      expect(shortName.success).toBe(false);
+
+      const blankName = updateProfileSchema.safeParse({
+        name: "   ",
+        phoneNumber: "",
+      });
+      expect(blankName.success).toBe(false);
+
+      const tooLongName = updateProfileSchema.safeParse({
+        name: "A".repeat(101),
+        phoneNumber: "",
+      });
+      expect(tooLongName.success).toBe(false);
+
+      const badPhone = updateProfileSchema.safeParse({
+        name: "Mehmet Yıldız",
+        phoneNumber: "12345",
+      });
+      expect(badPhone.success).toBe(false);
+      if (!badPhone.success) {
+        expect(badPhone.error.flatten().fieldErrors.phoneNumber).toBeDefined();
       }
     });
   });

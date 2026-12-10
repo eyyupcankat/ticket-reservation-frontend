@@ -1,32 +1,21 @@
 "use client";
 
-import { Mail, ShieldCheck, User } from "lucide-react";
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui";
-import type { Role } from "@/shared/types";
+import { Alert } from "@/shared/components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { ChangePasswordCard } from "./ChangePasswordCard";
+import { OrganizerKycSummaryCard } from "./OrganizerKycSummaryCard";
+import { ProfileDetailsCard } from "./ProfileDetailsCard";
 import { SecuritySessionsCard } from "./SecuritySessionsCard";
 
-const ROLE_LABELS: Record<Role, string> = {
-  USER: "Taraftar",
-  ORGANIZER: "Kulüp Organizatörü",
-  ADMIN: "Yönetici",
-};
-
 /**
- * `/profile` sayfasının istemci tarafı profil özeti ve oturum güvenliği görünümü.
+ * `/profile` sayfasının istemci tarafı profil yönetimi, KYC özeti ve oturum güvenliği görünümü.
  *
  * Mimari Not:
  * - Sayfa düzeyinde `<RoleGuard>` tarafından korunur; `user` eksikse hiçbir varsayılan
  *   rol/veri üretmeden `null` döner (fail-secure).
  * - Kullanıcı verisi yalnızca TanStack Query (`useAuth`) kaynağından okunur.
+ * - `isSuspended` veya `isPayoutFrozen` bayrakları açık olduğunda sayfanın en üstünde
+ *   kapatılamayan (`Alert`) güvenlik/hakediş uyarı bantları gösterilir.
  */
 export function ProfileView() {
   const { user } = useAuth();
@@ -42,74 +31,31 @@ export function ProfileView() {
           Profil ve Hesap Güvenliği
         </h1>
         <p className="text-sm text-ink-secondary">
-          Hesap bilgilerinizi inceleyin ve aktif cihaz oturumlarınızı güvenle
-          yönetin.
+          Hesap bilgilerinizi güncelleyin, doğrulama durumunuzu kontrol edin ve
+          aktif cihaz oturumlarınızı güvenle yönetin.
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-ink">
-                <User
-                  className="size-4"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <CardTitle>Hesap Özeti</CardTitle>
-                <CardDescription>
-                  Sunucu tarafından doğrulanmış temel kimlik bilgileriniz
-                </CardDescription>
-              </div>
-            </div>
+      {user.isSuspended && (
+        <Alert variant="error" title="Hesabınız Askıya Alındı">
+          Hesabınız güvenlik veya yönetici incelemesi nedeniyle geçici olarak
+          askıya alınmıştır. Bu durumda profil bilgileriniz değiştirilemez;
+          destek ekibiyle iletişime geçebilir veya aktif oturumlarınızı
+          sonlandırabilirsiniz.
+        </Alert>
+      )}
 
-            <Badge variant={user.role === "ADMIN" ? "brand" : "info"}>
-              {ROLE_LABELS[user.role]}
-            </Badge>
-          </div>
-        </CardHeader>
+      {user.isPayoutFrozen && (
+        <Alert variant="warning" title="Hakediş Ödemeleriniz Donduruldu">
+          Organizatör hesabınıza ait hakediş ödemeleri güvenlik incelemesi
+          nedeniyle geçici olarak dondurulmuştur. Yeni etkinlik oluşturma ve
+          ödeme aktarımları inceleme tamamlanana kadar kısıtlıdır.
+        </Alert>
+      )}
 
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-line bg-canvas p-3.5">
-              <dt className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-ink-secondary">
-                <User className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Ad Soyad</span>
-              </dt>
-              <dd className="mt-1 text-sm font-semibold text-ink">
-                {user.name}
-              </dd>
-            </div>
+      <ProfileDetailsCard key={user.id} user={user} />
 
-            <div className="rounded-lg border border-line bg-canvas p-3.5">
-              <dt className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-ink-secondary">
-                <Mail className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>E-posta Adresi</span>
-              </dt>
-              <dd className="mt-1 text-sm font-semibold text-ink">
-                {user.email}
-              </dd>
-            </div>
-
-            <div className="rounded-lg border border-line bg-canvas p-3.5 sm:col-span-2">
-              <dt className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-ink-secondary">
-                <ShieldCheck
-                  className="size-3.5"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <span>Hesap Rolü</span>
-              </dt>
-              <dd className="mt-1 text-sm font-medium text-ink">
-                {ROLE_LABELS[user.role]} ({user.role})
-              </dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+      <OrganizerKycSummaryCard user={user} />
 
       <ChangePasswordCard />
 

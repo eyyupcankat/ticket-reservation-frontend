@@ -22,6 +22,14 @@ export { AuthProvider, type AuthProviderProps } from "./components/AuthProvider"
 export { ChangePasswordCard } from "./components/ChangePasswordCard";
 export { ForgotPasswordForm } from "./components/ForgotPasswordForm";
 export { LoginForm } from "./components/LoginForm";
+export {
+  OrganizerKycSummaryCard,
+  type OrganizerKycSummaryCardProps,
+} from "./components/OrganizerKycSummaryCard";
+export {
+  ProfileDetailsCard,
+  type ProfileDetailsCardProps,
+} from "./components/ProfileDetailsCard";
 export { ProfileView } from "./components/ProfileView";
 export { RegisterForm } from "./components/RegisterForm";
 export { ResetPasswordForm } from "./components/ResetPasswordForm";
@@ -41,6 +49,8 @@ export {
   useRegisterMutation,
   useRequestChangePasswordOtpMutation,
   useResetPasswordMutation,
+  useUpdateProfileMutation,
+  type UpdateProfileMutationVariables,
 } from "./hooks/useAuthMutations";
 export { buildLoginRedirectUrl, sanitizeNextPath } from "./lib/redirect";
 export {
@@ -50,11 +60,13 @@ export {
   normalizeOptionalPhoneNumber,
   registerSchema,
   resetPasswordSchema,
+  updateProfileSchema,
   type ChangePasswordFormValues,
   type ForgotPasswordFormValues,
   type LoginFormValues,
   type RegisterFormValues,
   type ResetPasswordFormValues,
+  type UpdateProfileFormValues,
 } from "./schemas/authSchemas";
 export {
   createAuthStore,
