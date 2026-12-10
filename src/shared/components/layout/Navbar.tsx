@@ -19,6 +19,11 @@ export interface NavbarProps {
    * atanmaz; yalnızca anonim ziyaretçi bağlantıları gösterilir.
    */
   user?: NavbarUser | null;
+  /**
+   * İstemci oturum hidrasyonu sürerken true verilir.
+   * Hidrasyon tamamlanana kadar "Giriş Yap / Kayıt Ol" butonlarının anlık kırpışmasını önler.
+   */
+  isAuthLoading?: boolean;
 }
 
 interface NavItem {
@@ -69,7 +74,7 @@ function getNavigationItems(user: NavbarUser | null | undefined): NavItem[] {
  *
  * @param props.user - Oturum açmış kullanıcı bilgisi veya anonim durumda `null`.
  */
-export function Navbar({ user = null }: NavbarProps) {
+export function Navbar({ user = null, isAuthLoading = false }: NavbarProps) {
   const pathname = usePathname() ?? "";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -132,7 +137,16 @@ export function Navbar({ user = null }: NavbarProps) {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          {user ? (
+          {isAuthLoading && !user ? (
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label="Oturum bilgisi yükleniyor"
+              className="h-9 w-28 animate-pulse rounded-lg border border-matchday-border bg-matchday-elevated"
+            >
+              <span className="sr-only">Oturum bilgisi yükleniyor</span>
+            </div>
+          ) : user ? (
             <Link
               href="/profile"
               className={cn(
@@ -220,7 +234,12 @@ export function Navbar({ user = null }: NavbarProps) {
             })}
 
             <div className="mt-2 flex flex-col gap-1 border-t border-matchday-border pt-2">
-              {user ? (
+              {isAuthLoading && !user ? (
+                <div
+                  aria-hidden="true"
+                  className="h-9 w-full animate-pulse rounded-lg border border-matchday-border bg-matchday"
+                />
+              ) : user ? (
                 <Link
                   href="/profile"
                   onClick={() => setIsMobileMenuOpen(false)}

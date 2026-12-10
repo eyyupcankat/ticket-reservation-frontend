@@ -82,6 +82,20 @@ describe("Navbar", () => {
     expect(screen.getByRole("link", { name: "Biletlerim" })).toBeInTheDocument();
   });
 
+  it("isAuthLoading=true iken Giriş Yap / Kayıt Ol butonları yerine yükleme göstergesi sunar", () => {
+    render(<Navbar user={null} isAuthLoading />);
+
+    expect(
+      screen.getByRole("status", { name: "Oturum bilgisi yükleniyor" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Giriş Yap" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Kayıt Ol" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("mobil menü düğmesi aria-expanded durumunu açıp kapatır", async () => {
     const user = userEvent.setup();
     render(<Navbar user={null} />);

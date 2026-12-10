@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { ErrorBoundary, Footer, Navbar } from "@/shared/components/layout";
+import { AppNavbar } from "@/features/auth";
+import { ErrorBoundary, Footer } from "@/shared/components/layout";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
         <Providers>
-          <Navbar />
+          <AppNavbar />
           <ErrorBoundary>
             <main className="flex-1">{children}</main>
           </ErrorBoundary>

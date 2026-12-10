@@ -25,18 +25,18 @@ Aşama 1'de kurulan `httpClient` (Single-Flight JWT Refresh), `defaultTokenStora
 ## 2. Alt Görevler (Sub-tasks)
 
 ### Görev 2.1: Paket Kurulumu, Auth Store, Oturum Hidrasyonu & `RoleGuard`
-- [ ] 1. **Branch & Paket Kurulumu (WSL 2 Terminal):**
+- [x] 1. **Branch & Paket Kurulumu (WSL 2 Terminal):**
   - `feat/stage-02-auth-security` dalının açılması.
   - `zustand`, `zod`, `react-hook-form`, `@hookform/resolvers` paketlerinin kurulması.
-- [ ] 2. **Auth API & Query/Store Katmanı (`src/features/auth/`):**
+- [x] 2. **Auth API & Query/Store Katmanı (`src/features/auth/`):**
   - `src/features/auth/api/authApi.ts`: `getMe()`, `login()`, `register()`, `logout()`, `logoutAll()`, `requestChangePasswordOtp()`, `changePassword()`, `forgotPassword()`, `resetPassword()`, `updateUserProfile()` — tümü `httpClient` üzerinden (`skipAuth: true` yalnızca public uçlarda).
   - `src/features/auth/store/authStore.ts`: Minimal Zustand istemci durum store'u (`hasSessionToken`, `markAuthenticated`, `clearSession`).
   - `src/features/auth/hooks/useAuth.ts`: TanStack Query (`["auth", "me"]`) + token hidrasyonu + fail-secure rol yardımcıları (`hasRole`, `isOrganizerOrAdmin`, `isAdmin`).
-- [ ] 3. **`AuthProvider` & `Navbar` Entegrasyonu + `RoleGuard`:**
+- [x] 3. **`AuthProvider` & `Navbar` Entegrasyonu + `RoleGuard`:**
   - `src/features/auth/components/AuthProvider.tsx`: Uygulama kökünde `httpClient.setAuthFailureHandler` kaydı, oturum düşmesinde query temizliği + `/login?reason=session-expired` yönlendirmesi + Toast bildirimi.
   - `src/app/providers.tsx` & `src/app/layout.tsx`: `Navbar`'ın aktif oturum kullanıcısını (`useAuth`) canlı okuması (layout Server Component kalacak şekilde ince `AppNavbar` Client sarmalayıcısı).
   - `src/features/auth/components/RoleGuard.tsx`: İzin verilen roller (`allowedRoles`), hidrasyon anında `Spinner`, anonim kullanıcıda `/login?next=...` yönlendirmesi, yetkisiz rolde açık Türkçe `403` erişim reddi kartı.
-- [ ] 4. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 4. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `authStore`, `useAuth` (`/api/v1/auth/me` hidrasyonu + fail-secure 401), `RoleGuard` (anonim, yetkisiz rol, izinli rol, `hydrating`) testleri.
 
 ---
