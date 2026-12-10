@@ -1,6 +1,10 @@
 "use client";
 
-import { useQueries, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData as keepPreviousQueryData,
+  useQueries,
+  useQuery,
+} from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { ApiClientError } from "@/shared/api";
 import type { EventResponseDto, NormalizedPageResponse } from "@/shared/types";
@@ -26,6 +30,8 @@ export const matchesQueryKeys = {
 export interface UseMatchQueryOptions {
   /** `false` ise sorgu otomatik çalıştırılmaz */
   enabled?: boolean;
+  /** Sayfa/filtre geçişlerinde önceki liste verisini ekranda tutarak sıçramayı önler */
+  keepPreviousData?: boolean;
 }
 
 /**
@@ -42,6 +48,9 @@ export function useEventsQuery(
     queryKey: matchesQueryKeys.list(filters),
     queryFn: ({ signal }) => matchesApi.getEvents(filters, signal),
     enabled: options.enabled ?? true,
+    placeholderData: options.keepPreviousData
+      ? keepPreviousQueryData
+      : undefined,
     staleTime: 30_000,
   });
 }

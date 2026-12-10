@@ -23,7 +23,7 @@ export function mapVenueToShowcaseStadium(
   venue: VenueResponseDto,
 ): ShowcaseStadiumItem {
   const visual = findStadiumVisual(venue.name);
-  const href = `/matches?venueId=${encodeURIComponent(venue.id)}`;
+  const href = `/matches?venueName=${encodeURIComponent(venue.name)}`;
 
   if (visual) {
     const city = venue.city.trim() || visual.city;

@@ -16,6 +16,7 @@ export {
   type FixtureRowListProps,
 } from "./components/FixtureRowList";
 export { HomeShowcaseView } from "./components/HomeShowcaseView";
+export { MatchesCatalogView } from "./components/MatchesCatalogView";
 export {
   MatchdayHero,
   type MatchdayHeroProps,
@@ -40,6 +41,20 @@ export {
   selectFeaturedShowcaseMatch,
   type MapEventToShowcaseOptions,
 } from "./lib/matchMapper";
+export {
+  buildMatchCatalogQueryString,
+  DEFAULT_MATCH_SORT,
+  hasActiveMatchFilters,
+  isoDateInputSchema,
+  MATCH_CATALOG_PAGE_SIZE,
+  matchCatalogSortSchema,
+  matchDateRangeSchema,
+  parseMatchCatalogParams,
+  toEventFilterParams,
+  validateMatchDateRange,
+  type MatchCatalogFilters,
+  type MatchCatalogSort,
+} from "./schemas/matchFilterSchemas";
 export {
   availableSeatCountResponseSchema,
   deriveTeamCode,

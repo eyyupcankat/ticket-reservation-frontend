@@ -62,7 +62,7 @@ describe("StadiumShowcaseGrid", () => {
     );
   });
 
-  it("katalogda eşleşmeyen özel stadyumu sahte fotoğraf koymadan tipografik editorial kart ve /matches?venueId bağlantısıyla render eder", () => {
+  it("katalogda eşleşmeyen özel stadyumu sahte fotoğraf koymadan tipografik editorial kart ve /matches?venueName bağlantısıyla render eder", () => {
     const customStadium = mapVenueToShowcaseStadium({
       id: "99999999-9999-4999-8999-999999999999",
       name: "Anadolu Şehir Stadyumu",
@@ -84,7 +84,7 @@ describe("StadiumShowcaseGrid", () => {
       screen.getByRole("link", { name: "Maçları Gör" }),
     ).toHaveAttribute(
       "href",
-      "/matches?venueId=99999999-9999-4999-8999-999999999999",
+      `/matches?venueName=${encodeURIComponent("Anadolu Şehir Stadyumu")}`,
     );
   });
 });

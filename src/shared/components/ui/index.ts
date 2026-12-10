@@ -23,6 +23,7 @@ export {
 } from "./Card";
 export { Input, type InputProps } from "./Input";
 export { Modal, type ModalProps } from "./Modal";
+export { Pagination, type PaginationProps } from "./Pagination";
 export { Spinner, type SpinnerProps, type SpinnerSize } from "./Spinner";
 export {
   ToastProvider,

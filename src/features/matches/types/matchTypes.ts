@@ -1,24 +1,30 @@
-import type { ReportReason, ReportStatus } from "@/shared/types";
+import type { EventStatus, ReportReason, ReportStatus } from "@/shared/types";
 
 /**
  * `GET /api/v1/events` dinamik maç arama ve filtreleme parametreleri.
  *
  * Spring Boot Karşılığı:
  * - Backend'deki `EventFilterRequestDto` + Spring Data `Pageable`
- *   (`?name=...&venueId=...&fromDate=...&toDate=...&isVerified=true&page=0&size=20&sort=date,asc`)
+ *   (`?name=...&venueName=...&startDateFrom=...&startDateTo=...&status=...&isVerified=true&page=0&size=10&sort=date,asc`)
  *   sözleşmesine birebir karşılık gelir.
  */
 export interface EventFilterParams {
-  /** Takım adı veya maç adı araması (örn: "Galatasaray") */
+  /** Takım adı veya maç adı araması (case-insensitive LIKE %name%, örn: "Galatasaray") */
   name?: string;
-  /** Stadyum UUID filtresi */
-  venueId?: string;
-  /** Başlangıç tarih/saat sınırı (ISO-8601 LocalDateTime) */
-  fromDate?: string;
-  /** Bitiş tarih/saat sınırı (ISO-8601 LocalDateTime) */
-  toDate?: string;
+  /** Mekan adı filtresi (case-insensitive LIKE %venueName%, örn: "RAMS Park") */
+  venueName?: string;
+  /** Başlangıç tarih/saat sınırı (`date >= startDateFrom`, ISO-8601 LocalDateTime) */
+  startDateFrom?: string;
+  /** Bitiş tarih/saat sınırı (`date <= startDateTo`, ISO-8601 LocalDateTime) */
+  startDateTo?: string;
+  /** Etkinlik yayın durumu filtresi (`DRAFT` | `PUBLISHED` | `SUSPENDED` | `CANCELLED` | `COMPLETED`) */
+  status?: EventStatus;
+  /** Organizatör kullanıcı UUID filtresi */
+  userId?: string;
   /** Yalnızca admin onaylı (`isVerified: true`) etkinlikleri getir */
   isVerified?: boolean;
+  /** İptal edilmiş (`CANCELLED`) etkinlikleri varsayılan aramaya dahil etme bayrağı */
+  includeCancelled?: boolean;
   /** 0-tabanlı sayfa numarası */
   page?: number;
   /** Sayfa başına maç sayısı */

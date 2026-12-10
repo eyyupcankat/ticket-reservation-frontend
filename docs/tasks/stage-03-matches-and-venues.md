@@ -47,14 +47,14 @@ Bu aşamanın sonunda taraftarlar ana sayfada canlı Süper Lig maçlarını gö
 ---
 
 ### Görev 3.2: Dinamik Maç Filtreleme, URL Senkronizasyonu & Sayfalama (`/matches`)
-- [ ] 1. **Paylaşılan Altyapı Bileşen & Hook'ları (`src/shared/`):**
+- [x] 1. **Paylaşılan Altyapı Bileşen & Hook'ları (`src/shared/`):**
   - `src/shared/hooks/useDebounce.ts` + `src/shared/hooks/__tests__/useDebounce.test.ts` (arama girdilerinde gereksiz API trafiğini önleme).
   - `src/shared/components/ui/Pagination.tsx` + `Pagination.test.tsx`: `NormalizedPageResponse` uyumlu, `<nav aria-label="Sayfalama">`, `aria-current="page"`, `tabular-data` sayfa numaraları ve önceki/sonraki erişilebilir kontroller.
-- [ ] 2. **Maç Kataloğu Sayfası (`src/app/matches/page.tsx` & `MatchesCatalogView`):**
-  - Filtre çubuğu: takım/maç adı arama girişi (`name`, debounced), stadyum seçimi (`venueId` — `useVenuesQuery` seçeneklerinden), tarih aralığı (`fromDate`, `toDate`), `"Yalnızca Onaylı Maçlar"` (`isVerified`) ve sıralama (`sort=date,asc` / `date,desc`).
-  - URL Query-String Senkronizasyonu: `?name=...&venueId=...&fromDate=...&toDate=...&isVerified=true&page=0` parametrelerinin `useSearchParams` + `router.replace` ile iki yönlü senkronize edilmesi (`F5` kalıcılığı, filtre değişiminde `page=0` sıfırlaması ve `"Filtreleri Temizle"` butonu).
+- [x] 2. **Maç Kataloğu Sayfası (`src/app/matches/page.tsx` & `MatchesCatalogView`):**
+  - Filtre çubuğu: takım/maç adı arama girişi (`name`, debounced), stadyum seçimi (`venueName` — `useVenuesQuery` seçeneklerinden), tarih aralığı (`startDateFrom`, `startDateTo`), `"Yalnızca Onaylı Maçlar"` (`isVerified`) ve sıralama (`sort=date,asc` / `date,desc`).
+  - URL Query-String Senkronizasyonu: `?name=...&venueName=...&startDateFrom=...&startDateTo=...&isVerified=true&page=0` parametrelerinin `useSearchParams` + `router.replace` ile iki yönlü senkronize edilmesi (`F5` kalıcılığı, filtre değişiminde `page=0` sıfırlaması ve `"Filtreleri Temizle"` butonu).
   - Sonuç listesi: `FixtureRowList` veya eşlenik erişilebilir fikstür satırları, toplam sonuç sayısı (`totalElements`), boş sonuç ekranı ve hata/yeniden dene durumu.
-- [ ] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `useDebounce.test.ts`, `Pagination.test.tsx`, `MatchesCatalogView.test.tsx` (URL parametrelerinden ilk yükleme, debounced arama, stadyum/tarih/onay filtresi, sayfa değişimi, boş sonuç ve `503` hata senaryoları).
 
 ---
@@ -68,7 +68,7 @@ Bu aşamanın sonunda taraftarlar ana sayfada canlı Süper Lig maçlarını gö
   - Aksiyon alanı: `PUBLISHED` maçlar için `/matches/[id]/seats` ("Tribünden Koltuk Seç") CTA bağlantısı; `CANCELLED`/`COMPLETED`/`DRAFT`/`SUSPENDED` durumlarında kilitli buton + açık durum açıklaması; `404 Not Found` durumunda "Maç Bulunamadı" geri dönüş ekranı.
 - [ ] 2. **Stadyum Rehberi Sayfası (`src/app/venues/page.tsx` & `VenuesCatalogView`):**
   - Navbar'daki `/venues` bağlantısını karşılayan canlı stadyum dizini (`GET /api/v1/venues`).
-  - Şehir ve stadyum adı filtresi (URL senkronize), sayfalama (`Pagination`), Wikimedia Commons gerçek stadyum fotoğrafları (`findStadiumVisual`), kapasite (`tabular-data`) / adres bilgileri ve `"Bu Stadyumdaki Maçlar"` (`/matches?venueId=...`) yönlendirmesi.
+  - Şehir ve stadyum adı filtresi (URL senkronize), sayfalama (`Pagination`), Wikimedia Commons gerçek stadyum fotoğrafları (`findStadiumVisual`), kapasite (`tabular-data`) / adres bilgileri ve `"Bu Stadyumdaki Maçlar"` (`/matches?venueName=...`) yönlendirmesi.
 - [ ] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `MatchDetailView.test.tsx` (`PUBLISHED`, `SUSPENDED`, `CANCELLED`, `404`, kurallar ve canlı koltuk sayacı) ve `VenuesCatalogView.test.tsx`.
 

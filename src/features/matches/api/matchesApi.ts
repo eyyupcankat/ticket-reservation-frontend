@@ -50,7 +50,7 @@ function normalizeOptionalString(value?: string): string | undefined {
 
 /**
  * Boş string filtreleri URL query parametrelerinden ayıklar; böylece backend'e
- * anlamsız `?name=` veya `?venueId=` sorgu parametreleri gitmez.
+ * anlamsız `?name=` veya `?venueName=` sorgu parametreleri gitmez.
  */
 function buildEventQueryParams(params?: EventFilterParams) {
   if (!params) {
@@ -59,10 +59,13 @@ function buildEventQueryParams(params?: EventFilterParams) {
 
   return {
     name: normalizeOptionalString(params.name),
-    venueId: normalizeOptionalString(params.venueId),
-    fromDate: normalizeOptionalString(params.fromDate),
-    toDate: normalizeOptionalString(params.toDate),
+    venueName: normalizeOptionalString(params.venueName),
+    startDateFrom: normalizeOptionalString(params.startDateFrom),
+    startDateTo: normalizeOptionalString(params.startDateTo),
+    status: params.status,
+    userId: normalizeOptionalString(params.userId),
     isVerified: params.isVerified,
+    includeCancelled: params.includeCancelled,
     page: params.page,
     size: params.size,
     sort: normalizeOptionalString(params.sort),

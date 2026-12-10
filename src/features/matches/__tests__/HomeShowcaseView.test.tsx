@@ -191,18 +191,18 @@ describe("HomeShowcaseView (Canlı Ana Sayfa Vitrini RTL & MSW Testleri)", () =>
     expect(screen.getByText("Koltuk durumu tribünde")).toBeInTheDocument();
     expect(screen.getByText("₺650")).toBeInTheDocument();
 
-    // Stadyum vitrini: RAMS Park görseli + Anadolu Arena özel kartı ve /matches?venueId=... linki
+    // Stadyum vitrini: RAMS Park görseli + Anadolu Arena özel kartı ve /matches?venueName=... linki
     expect(
       await screen.findByRole("heading", { level: 3, name: "Anadolu Arena" }),
     ).toBeInTheDocument();
     const matchLinks = screen.getAllByRole("link", { name: "Maçları Gör" });
     expect(matchLinks[0]).toHaveAttribute(
       "href",
-      `/matches?venueId=${encodeURIComponent(VENUE_RAMS.id)}`,
+      `/matches?venueName=${encodeURIComponent(VENUE_RAMS.name)}`,
     );
     expect(matchLinks[1]).toHaveAttribute(
       "href",
-      `/matches?venueId=${encodeURIComponent(VENUE_CUSTOM.id)}`,
+      `/matches?venueName=${encodeURIComponent(VENUE_CUSTOM.name)}`,
     );
   });
 

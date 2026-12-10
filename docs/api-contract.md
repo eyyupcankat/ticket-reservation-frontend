@@ -170,6 +170,17 @@ export interface EventResponseDto {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface EventFilterRequestDto {
+  name?: string;
+  venueName?: string;
+  startDateFrom?: string; // ISO LocalDateTime (YYYY-MM-DDTHH:mm:ss)
+  startDateTo?: string;   // ISO LocalDateTime (YYYY-MM-DDTHH:mm:ss)
+  status?: EventStatus;
+  userId?: string;        // Organizatör UUID
+  isVerified?: boolean;
+  includeCancelled?: boolean;
+}
 ```
 
 ### Seat & Ticket
@@ -249,7 +260,7 @@ export interface TicketResponseDto {
 ### D. Events & Reports (`/api/v1/events`)
 | Metot & Yol | Yetki | Durum | Açıklama |
 | :--- | :--- | :--- | :--- |
-| `GET /api/v1/events` | Public | `[Hazır]` | Dinamik filtre (`EventFilterRequestDto`) + `Pageable` |
+| `GET /api/v1/events` | Public | `[Hazır]` | Dinamik filtre (`?name=...&venueName=...&startDateFrom=...&startDateTo=...&status=...&isVerified=...`) + `Pageable` |
 | `GET /api/v1/events/{id}` | Public | `[Hazır]` | Maç detayı (Redis 5 dk cache) |
 | `POST /api/v1/events` | `ORGANIZER`, `ADMIN` | `[Hazır]` | Yeni maç (`409` çakışma korumalı; `isPayoutFrozen` → `403`) |
 | `PUT /api/v1/events/{id}` | Event Organizer | `[Hazır]` | Maç bilgisi güncelleme |

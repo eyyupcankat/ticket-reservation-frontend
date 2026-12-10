@@ -7,15 +7,22 @@ import {
   formatTryCurrency,
   getClubColors,
 } from "@/shared/lib/stadiumCatalog";
+import type { EventStatus } from "@/shared/types";
 import type { ShowcaseMatchItem } from "../types/showcase";
 
 export interface FixtureRowListProps {
-  /** Fikstür listesinde gösterilecek yaklaşan Süper Lig karşılaşmaları */
+  /** Fikstür listesinde gösterilecek Süper Lig karşılaşmaları */
   matches: readonly ShowcaseMatchItem[];
   /** Bölüm başlığı (varsayılan: "Haftanın Fikstürü") */
   heading?: string;
   /** İsteğe bağlı alt bilgi (örn: "24. Hafta • 2026–2027 Sezonu") */
   subtitle?: string;
+  /** Üst başlık ve "Tüm Maçlar" bağlantı satırını gösterir (varsayılan: `true`) */
+  showHeader?: boolean;
+  /** Başlık satırındaki "Tüm Maçlar" bağlantısını gösterir (varsayılan: `true`) */
+  showViewAllLink?: boolean;
+  /** Onaylı etkinlik (`isVerified: true`) rozetini satırda gösterir (varsayılan: `false`) */
+  showVerifiedBadge?: boolean;
 }
 
 const DEMAND_BADGE_MAP: Record<
@@ -29,55 +36,105 @@ const DEMAND_BADGE_MAP: Record<
   unknown: { variant: "default", label: "Tribünü İncele" },
 };
 
+const NON_PUBLISHED_STATUS_MAP: Record<
+  Exclude<EventStatus, "PUBLISHED">,
+  { variant: BadgeVariant; label: string; description: string }
+> = {
+  SUSPENDED: {
+    variant: "suspended",
+    label: "Askıya Alındı",
+    description: "Bilet satışı askıya alındı",
+  },
+  CANCELLED: {
+    variant: "danger",
+    label: "İptal Edildi",
+    description: "Karşılaşma iptal edildi",
+  },
+  COMPLETED: {
+    variant: "default",
+    label: "Tamamlandı",
+    description: "Karşılaşma sona erdi",
+  },
+  DRAFT: {
+    variant: "warning",
+    label: "Taslak",
+    description: "Henüz satışa açılmadı",
+  },
+};
+
 /**
- * Trendyol Süper Lig haftalık maç fikstürü liste bileşeni (Server Component).
+ * Trendyol Süper Lig maç fikstürü liste bileşeni (Server Component uyumlu).
  *
  * Tasarım & Erişilebilirlik Kuralları:
  * - Her satırın sol kenarında yalnızca `3px` genişliğinde ev sahibi kulüp renk şeridi yer alır
  *   (`docs/design-system.md` §2.5 — asla kart zemini boyanmaz).
  * - Tarih, saat, kalan koltuk ve başlangıç fiyatları `tabular-data` ile hizalanır.
- * - Aşama 3'te canlı `/api/v1/events` sayfasında doğrudan aynı satır yapısı yeniden kullanılır.
+ * - Fail-Secure `EventStatus` kuralı: yalnızca `PUBLISHED` maçlarda `"Bilet"` aksiyonu
+ *   ve koltuk doluluk bilgisi gösterilir; `SUSPENDED`/`CANCELLED`/`COMPLETED`/`DRAFT`
+ *   maçlar açık Türkçe durum rozeti ve `"Detaylar"` bağlantısıyla sunulur.
  */
 export function FixtureRowList({
   matches,
   heading = "Haftanın Fikstürü",
   subtitle,
+  showHeader = true,
+  showViewAllLink = true,
+  showVerifiedBadge = false,
 }: FixtureRowListProps) {
   return (
-    <section aria-labelledby="fixture-list-heading" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2
-            id="fixture-list-heading"
-            className="text-lg font-semibold tracking-tight text-ink sm:text-xl"
-          >
-            {heading}
-          </h2>
-          {subtitle && (
-            <p className="mt-0.5 text-sm text-ink-secondary">{subtitle}</p>
+    <section
+      aria-labelledby={showHeader ? "fixture-list-heading" : undefined}
+      aria-label={showHeader ? undefined : heading}
+      className="space-y-4"
+    >
+      {showHeader && (
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2
+              id="fixture-list-heading"
+              className="text-lg font-semibold tracking-tight text-ink sm:text-xl"
+            >
+              {heading}
+            </h2>
+            {subtitle && (
+              <p className="mt-0.5 text-sm text-ink-secondary">{subtitle}</p>
+            )}
+          </div>
+
+          {showViewAllLink && (
+            <Link
+              href="/matches"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+            >
+              <span>Tüm Maçlar</span>
+              <ChevronRight
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </Link>
           )}
         </div>
-
-        <Link
-          href="/matches"
-          className="inline-flex items-center gap-1 text-sm font-medium text-brand transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
-        >
-          <span>Tüm Maçlar</span>
-          <ChevronRight
-            className="size-4"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
+      )}
 
       <div className="overflow-hidden rounded-xl border border-line bg-surface">
         <ul className="divide-y divide-line">
           {matches.map((match) => {
             const homeColors = getClubColors(match.homeTeamCode);
             const awayColors = getClubColors(match.awayTeamCode);
-            const badgeConfig = DEMAND_BADGE_MAP[match.demandLevel];
+            const nonPublishedMeta =
+              match.status === "PUBLISHED"
+                ? null
+                : NON_PUBLISHED_STATUS_MAP[match.status];
+            const isPublished = nonPublishedMeta === null;
+            const badgeConfig = nonPublishedMeta
+              ? {
+                  variant: nonPublishedMeta.variant,
+                  label: nonPublishedMeta.label,
+                }
+              : DEMAND_BADGE_MAP[match.demandLevel];
             const remainingRatio =
+              isPublished &&
               match.availableSeats !== null &&
               match.totalCapacity !== null &&
               match.totalCapacity > 0
@@ -149,6 +206,9 @@ export function FixtureRowList({
                         </span>
                       </span>
                       {match.isDerby && <Badge variant="brand">Derbi</Badge>}
+                      {showVerifiedBadge && match.isVerified && (
+                        <Badge variant="verified">Onaylı</Badge>
+                      )}
                     </div>
 
                     <p className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
@@ -169,30 +229,34 @@ export function FixtureRowList({
                       {badgeConfig.label}
                     </Badge>
                     <div className="flex w-36 flex-col gap-1 sm:w-full sm:max-w-[170px]">
-                      {remainingRatio !== null && match.availableSeats !== null && match.availableSeats > 0 && (
-                        <div
-                          aria-hidden="true"
-                          className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle"
-                        >
+                      {remainingRatio !== null &&
+                        match.availableSeats !== null &&
+                        match.availableSeats > 0 && (
                           <div
-                            className={cn(
-                              "h-full rounded-full",
-                              match.demandLevel === "low"
-                                ? "bg-status-warning"
-                                : match.demandLevel === "high-demand"
-                                  ? "bg-seat-locked"
-                                  : "bg-seat-available",
-                            )}
-                            style={{ width: `${remainingRatio}%` }}
-                          />
-                        </div>
-                      )}
+                            aria-hidden="true"
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle"
+                          >
+                            <div
+                              className={cn(
+                                "h-full rounded-full",
+                                match.demandLevel === "low"
+                                  ? "bg-status-warning"
+                                  : match.demandLevel === "high-demand"
+                                    ? "bg-seat-locked"
+                                    : "bg-seat-available",
+                              )}
+                              style={{ width: `${remainingRatio}%` }}
+                            />
+                          </div>
+                        )}
                       <span className="tabular-data text-[11px] text-ink-muted">
-                        {match.availableSeats === null
-                          ? "Koltuk durumu tribünde"
-                          : match.availableSeats === 0
-                            ? "Müsait koltuk kalmadı"
-                            : `${formatCountTr(match.availableSeats)} koltuk müsait`}
+                        {nonPublishedMeta
+                          ? nonPublishedMeta.description
+                          : match.availableSeats === null
+                            ? "Koltuk durumu tribünde"
+                            : match.availableSeats === 0
+                              ? "Müsait koltuk kalmadı"
+                              : `${formatCountTr(match.availableSeats)} koltuk müsait`}
                       </span>
                     </div>
                   </div>
@@ -201,23 +265,33 @@ export function FixtureRowList({
                   <div className="flex items-center justify-between gap-3 border-t border-line pt-3 sm:col-span-2 sm:justify-end sm:border-t-0 sm:pt-0">
                     <div className="sm:text-right">
                       <p className="text-[11px] text-ink-muted">
-                        {match.minPriceTry !== null ? "Başlangıç" : "Fiyat"}
+                        {isPublished
+                          ? match.minPriceTry !== null
+                            ? "Başlangıç"
+                            : "Fiyat"
+                          : "Durum"}
                       </p>
                       <p className="tabular-data text-sm font-semibold text-ink">
-                        {match.minPriceTry !== null
-                          ? formatTryCurrency(match.minPriceTry)
-                          : "Koltuk Seçiminde"}
+                        {isPublished
+                          ? match.minPriceTry !== null
+                            ? formatTryCurrency(match.minPriceTry)
+                            : "Koltuk Seçiminde"
+                          : "Satış Kapalı"}
                       </p>
                     </div>
                     <Link
                       href={`/matches/${match.id}`}
-                      aria-label={`${match.homeTeam} - ${match.awayTeam} için bilet seç`}
+                      aria-label={
+                        isPublished
+                          ? `${match.homeTeam} - ${match.awayTeam} için bilet seç`
+                          : `${match.homeTeam} - ${match.awayTeam} maç detaylarını gör`
+                      }
                       className={cn(
                         buttonVariants({ variant: "secondary", size: "sm" }),
                         "shrink-0 gap-1",
                       )}
                     >
-                      <span>Bilet</span>
+                      <span>{isPublished ? "Bilet" : "Detaylar"}</span>
                       <ChevronRight
                         className="size-3.5"
                         strokeWidth={1.75}

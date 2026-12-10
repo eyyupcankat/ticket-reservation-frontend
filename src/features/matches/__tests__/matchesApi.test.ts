@@ -90,6 +90,9 @@ describe("matchesApi (MSW Sözleşme Testleri)", () => {
 
     const page = await api.getEvents({
       name: "  ",
+      venueName: "RAMS Park",
+      startDateFrom: "2027-03-10T00:00:00",
+      startDateTo: "2027-03-20T23:59:59",
       isVerified: true,
       page: 0,
       size: 6,
@@ -99,6 +102,13 @@ describe("matchesApi (MSW Sözleşme Testleri)", () => {
 
     const parsedUrl = new URL(capturedEventsUrl);
     expect(parsedUrl.searchParams.get("name")).toBeNull();
+    expect(parsedUrl.searchParams.get("venueName")).toBe("RAMS Park");
+    expect(parsedUrl.searchParams.get("startDateFrom")).toBe(
+      "2027-03-10T00:00:00",
+    );
+    expect(parsedUrl.searchParams.get("startDateTo")).toBe(
+      "2027-03-20T23:59:59",
+    );
     expect(parsedUrl.searchParams.get("isVerified")).toBe("true");
     expect(parsedUrl.searchParams.get("size")).toBe("6");
     expect(parsedUrl.searchParams.get("sort")).toBe("date,asc");
