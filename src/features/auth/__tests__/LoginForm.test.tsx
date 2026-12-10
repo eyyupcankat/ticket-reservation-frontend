@@ -317,4 +317,24 @@ describe("LoginForm (MSW & RTL Entegrasyon Testleri)", () => {
     expect(passwordInput).toHaveValue("");
     expect(passwordInput).toHaveAttribute("type", "password");
   });
+
+  it("reason=password-changed ve reason=password-reset parametrelerinde kalıcı başarı Alert'ı gösterir", () => {
+    mockSearchParams = new URLSearchParams("reason=password-changed");
+    const firstRender = renderLoginForm();
+
+    expect(screen.getByRole("status")).toHaveTextContent("Şifreniz Güncellendi");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "tüm cihazlardaki oturumlarınız sonlandırıldı",
+    );
+
+    firstRender.unmount();
+
+    mockSearchParams = new URLSearchParams("reason=password-reset");
+    renderLoginForm();
+
+    expect(screen.getByRole("status")).toHaveTextContent("Şifreniz Sıfırlandı");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "tüm cihazlardaki oturumlarınız sonlandırıldı",
+    );
+  });
 });

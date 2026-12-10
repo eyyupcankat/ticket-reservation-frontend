@@ -67,13 +67,13 @@ Aşama 1'de kurulan `httpClient` (Single-Flight JWT Refresh), `defaultTokenStora
 ---
 
 ### Görev 2.4: 2FA OTP Korumalı Şifre Değiştirme & Sıfırlama (Backend 6.10 Sözleşmesi)
-- [ ] 1. **Ortak Geri Sayım Hook'u (`src/shared/hooks/useCooldown.ts`):**
+- [x] 1. **Ortak Geri Sayım Hook'u (`src/shared/hooks/useCooldown.ts`):**
   - 60 saniyelik OTP yeniden gönderim sayacı (`tabular-data` uyumlu, sızıntısız timer temizliği) + birim testi (`useCooldown.test.ts`).
-- [ ] 2. **Zod Şemaları & Sayfalar:**
+- [x] 2. **Zod Şemaları & Sayfalar:**
   - `/forgot-password`: E-posta girişi → `POST /api/v1/auth/forgot-password` → user-enumeration uyumlu nötr başarı ekranı + `/reset-password` geçişi.
   - `/reset-password`: E-posta, 6 haneli `numeric` OTP kodu (`Input numeric`), yeni şifre + onay → `POST /api/v1/auth/reset-password` → global oturum iptali bilgisiyle `/login` yönlendirmesi.
   - `/profile` içi **2FA Şifre Değiştirme Kartı**: Adım 1 (`POST /api/v1/auth/change-password/otp` + 60 sn cooldown), Adım 2 (`PATCH /api/v1/auth/change-password` — `{ currentPassword, newPassword, otpCode }`), başarıda yerel oturumun temizlenip `/login`'e yönlendirilmesi.
-- [ ] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - Cooldown geri sayımı, 6 haneli OTP validasyonu, user-enumeration mesajı, hatalı/süresi dolmuş OTP ve `429` rate limit senaryoları.
 
 ---

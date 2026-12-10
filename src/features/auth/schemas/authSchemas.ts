@@ -27,6 +27,28 @@ export function normalizeOptionalPhoneNumber(
 /** Uluslararası/Türkiye telefon numarası formatı (`+905551234567` veya `05551234567`, 10–15 rakam) */
 const OPTIONAL_PHONE_PATTERN = /^\+?[0-9]{10,15}$/;
 
+/** Tüm auth formlarında paylaşılan trim + geçerli e-posta kuralı. */
+const emailSchema = z
+  .string()
+  .trim()
+  .min(1, "E-posta adresi zorunludur.")
+  .pipe(z.email("Geçerli bir e-posta adresi girin."));
+
+/** Kayıt, şifre sıfırlama ve şifre değiştirme formlarında paylaşılan güçlü şifre politikası. */
+const strongPasswordSchema = z
+  .string()
+  .min(8, "Şifre en az 8 karakter olmalıdır.")
+  .max(128, "Şifre en fazla 128 karakter olabilir.")
+  .regex(/[A-Z]/, "Şifre en az bir büyük harf içermelidir.")
+  .regex(/[a-z]/, "Şifre en az bir küçük harf içermelidir.")
+  .regex(/[0-9]/, "Şifre en az bir rakam içermelidir.");
+
+/** Backend 6.10 sözleşmesine uygun 6 haneli tek kullanımlık 2FA OTP doğrulama kuralı. */
+const otpCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, "Doğrulama kodu 6 haneli rakamlardan oluşmalıdır.");
+
 /**
  * Giriş (`POST /api/v1/auth/login`) formu Zod doğrulama şeması.
  *
@@ -38,11 +60,7 @@ const OPTIONAL_PHONE_PATTERN = /^\+?[0-9]{10,15}$/;
  *   sorunsuz giriş yapabilir.
  */
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "E-posta adresi zorunludur.")
-    .pipe(z.email("Geçerli bir e-posta adresi girin.")),
+  email: emailSchema,
   password: z.string().min(1, "Şifre zorunludur."),
 });
 
@@ -64,22 +82,12 @@ export const registerSchema = z
       .trim()
       .min(2, "Ad soyad en az 2 karakter olmalıdır.")
       .max(100, "Ad soyad en fazla 100 karakter olabilir."),
-    email: z
-      .string()
-      .trim()
-      .min(1, "E-posta adresi zorunludur.")
-      .pipe(z.email("Geçerli bir e-posta adresi girin.")),
+    email: emailSchema,
     phoneNumber: z.string().refine((value) => {
       const normalized = normalizeOptionalPhoneNumber(value);
       return normalized === undefined || OPTIONAL_PHONE_PATTERN.test(normalized);
     }, "Geçerli bir telefon numarası girin (örn: +90 555 123 45 67)."),
-    password: z
-      .string()
-      .min(8, "Şifre en az 8 karakter olmalıdır.")
-      .max(128, "Şifre en fazla 128 karakter olabilir.")
-      .regex(/[A-Z]/, "Şifre en az bir büyük harf içermelidir.")
-      .regex(/[a-z]/, "Şifre en az bir küçük harf içermelidir.")
-      .regex(/[0-9]/, "Şifre en az bir rakam içermelidir."),
+    password: strongPasswordSchema,
     confirmPassword: z.string().min(1, "Şifre tekrarı zorunludur."),
     role: z.enum(["USER", "ORGANIZER"], {
       error: "Geçerli bir hesap türü seçin.",
@@ -90,5 +98,56 @@ export const registerSchema = z
     path: ["confirmPassword"],
   });
 
+/**
+ * Şifremi Unuttum (`POST /api/v1/auth/forgot-password`) formu Zod doğrulama şeması.
+ */
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+/**
+ * 2FA OTP ile Şifre Sıfırlama (`POST /api/v1/auth/reset-password`) formu Zod şeması.
+ *
+ * - `otpCode`: Yalnızca 6 haneli sayısal kod kabul edilir (`/^\d{6}$/`).
+ * - `newPassword`: Kayıt politikasıyla birebir uyumlu güçlü şifre kuralını uygular.
+ */
+export const resetPasswordSchema = z
+  .object({
+    email: emailSchema,
+    otpCode: otpCodeSchema,
+    newPassword: strongPasswordSchema,
+    confirmNewPassword: z.string().min(1, "Yeni şifre tekrarı zorunludur."),
+  })
+  .refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: "Şifreler eşleşmiyor.",
+    path: ["confirmNewPassword"],
+  });
+
+/**
+ * Oturumu açık kullanıcı için 2FA OTP korumalı Şifre Değiştirme
+ * (`PATCH /api/v1/auth/change-password`) formu Zod şeması.
+ *
+ * - Mevcut şifre boş olamaz.
+ * - Yeni şifre hem güçlü şifre politikasını sağlamalı hem de mevcut şifreden farklı olmalıdır.
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Mevcut şifre zorunludur."),
+    otpCode: otpCodeSchema,
+    newPassword: strongPasswordSchema,
+    confirmNewPassword: z.string().min(1, "Yeni şifre tekrarı zorunludur."),
+  })
+  .refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: "Şifreler eşleşmiyor.",
+    path: ["confirmNewPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "Yeni şifre mevcut şifrenizden farklı olmalıdır.",
+    path: ["newPassword"],
+  });
+
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

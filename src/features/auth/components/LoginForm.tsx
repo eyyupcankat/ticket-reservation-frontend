@@ -42,7 +42,10 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const safeNextPath = sanitizeNextPath(searchParams.get("next"), "/");
-  const isSessionExpired = searchParams.get("reason") === "session-expired";
+  const reason = searchParams.get("reason");
+  const isSessionExpired = reason === "session-expired";
+  const isPasswordChanged = reason === "password-changed";
+  const isPasswordReset = reason === "password-reset";
 
   const {
     register,
@@ -138,6 +141,20 @@ export function LoginForm() {
         <Alert variant="warning" title="Oturumunuzun Süresi Doldu">
           Güvenliğiniz için oturumunuz sonlandırıldı. Devam etmek için lütfen
           tekrar giriş yapın.
+        </Alert>
+      )}
+
+      {isPasswordChanged && !formError && (
+        <Alert variant="success" title="Şifreniz Güncellendi">
+          Şifreniz başarıyla değiştirildi ve güvenliğiniz için tüm cihazlardaki
+          oturumlarınız sonlandırıldı. Yeni şifrenizle giriş yapabilirsiniz.
+        </Alert>
+      )}
+
+      {isPasswordReset && !formError && (
+        <Alert variant="success" title="Şifreniz Sıfırlandı">
+          Şifreniz başarıyla sıfırlandı ve güvenliğiniz için tüm cihazlardaki
+          oturumlarınız sonlandırıldı. Yeni şifrenizle giriş yapabilirsiniz.
         </Alert>
       )}
 

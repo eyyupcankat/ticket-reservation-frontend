@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  changePasswordSchema,
+  forgotPasswordSchema,
   loginSchema,
   normalizeOptionalPhoneNumber,
   registerSchema,
+  resetPasswordSchema,
 } from "../schemas/authSchemas";
 
 describe("authSchemas (Zod Doğrulama Şemaları)", () => {
@@ -96,6 +99,110 @@ describe("authSchemas (Zod Doğrulama Şemaları)", () => {
         phoneNumber: "123",
       });
       expect(invalidPhone.success).toBe(false);
+    });
+  });
+
+  describe("forgotPasswordSchema", () => {
+    it("geçerli e-postayı kırparak kabul eder, geçersiz e-postayı reddeder", () => {
+      const valid = forgotPasswordSchema.safeParse({
+        email: "  taraftar@superlig.test  ",
+      });
+      expect(valid.success).toBe(true);
+      if (valid.success) {
+        expect(valid.data.email).toBe("taraftar@superlig.test");
+      }
+
+      const invalid = forgotPasswordSchema.safeParse({
+        email: "gecersiz",
+      });
+      expect(invalid.success).toBe(false);
+    });
+  });
+
+  describe("resetPasswordSchema", () => {
+    const validReset = {
+      email: "taraftar@superlig.test",
+      otpCode: "123456",
+      newPassword: "NewPassword1",
+      confirmNewPassword: "NewPassword1",
+    };
+
+    it("geçerli 6 haneli OTP ve güçlü yeni şifreyi kabul eder", () => {
+      expect(resetPasswordSchema.safeParse(validReset).success).toBe(true);
+    });
+
+    it("6 haneli olmayan veya harf içeren OTP kodunu reddeder", () => {
+      expect(
+        resetPasswordSchema.safeParse({ ...validReset, otpCode: "12345" })
+          .success,
+      ).toBe(false);
+      expect(
+        resetPasswordSchema.safeParse({ ...validReset, otpCode: "12AB56" })
+          .success,
+      ).toBe(false);
+    });
+
+    it("zayıf şifreyi ve eşleşmeyen yeni şifre tekrarını reddeder", () => {
+      expect(
+        resetPasswordSchema.safeParse({
+          ...validReset,
+          newPassword: "weak",
+          confirmNewPassword: "weak",
+        }).success,
+      ).toBe(false);
+
+      const mismatch = resetPasswordSchema.safeParse({
+        ...validReset,
+        confirmNewPassword: "NewPassword2",
+      });
+      expect(mismatch.success).toBe(false);
+      if (!mismatch.success) {
+        expect(
+          mismatch.error.flatten().fieldErrors.confirmNewPassword,
+        ).toContain("Şifreler eşleşmiyor.");
+      }
+    });
+  });
+
+  describe("changePasswordSchema", () => {
+    const validChange = {
+      currentPassword: "OldPassword1",
+      otpCode: "654321",
+      newPassword: "NewPassword1",
+      confirmNewPassword: "NewPassword1",
+    };
+
+    it("geçerli mevcut şifre, 6 haneli OTP ve farklı güçlü şifreyi kabul eder", () => {
+      expect(changePasswordSchema.safeParse(validChange).success).toBe(true);
+    });
+
+    it("yeni şifrenin mevcut şifreyle aynı olmasını reddeder", () => {
+      const samePassword = changePasswordSchema.safeParse({
+        ...validChange,
+        newPassword: "OldPassword1",
+        confirmNewPassword: "OldPassword1",
+      });
+
+      expect(samePassword.success).toBe(false);
+      if (!samePassword.success) {
+        expect(samePassword.error.flatten().fieldErrors.newPassword).toContain(
+          "Yeni şifre mevcut şifrenizden farklı olmalıdır.",
+        );
+      }
+    });
+
+    it("boş mevcut şifre ve geçersiz OTP kodunu reddeder", () => {
+      const result = changePasswordSchema.safeParse({
+        ...validChange,
+        currentPassword: "",
+        otpCode: "12",
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        const fields = result.error.flatten().fieldErrors;
+        expect(fields.currentPassword).toBeDefined();
+        expect(fields.otpCode).toBeDefined();
+      }
     });
   });
 });

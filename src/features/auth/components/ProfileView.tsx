@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/ui";
 import type { Role } from "@/shared/types";
 import { useAuth } from "../hooks/useAuth";
+import { ChangePasswordCard } from "./ChangePasswordCard";
 import { SecuritySessionsCard } from "./SecuritySessionsCard";
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -109,6 +110,8 @@ export function ProfileView() {
           </dl>
         </CardContent>
       </Card>
+
+      <ChangePasswordCard />
 
       <SecuritySessionsCard />
     </section>

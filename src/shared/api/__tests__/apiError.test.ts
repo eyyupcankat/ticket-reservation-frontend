@@ -76,6 +76,51 @@ describe("ApiClientError & mapApiErrorToUserMessage", () => {
       status: 403,
       expectedSnippet: "geçici olarak askıya alınmıştır",
     },
+    {
+      errorCode: "INVALID_OTP",
+      status: 400,
+      expectedSnippet: "Doğrulama kodu hatalı",
+    },
+    {
+      errorCode: "OTP_EXPIRED",
+      status: 400,
+      expectedSnippet: "Doğrulama kodunun süresi dolmuş",
+    },
+    {
+      errorCode: "OTP_MAX_ATTEMPTS_EXCEEDED",
+      status: 429,
+      expectedSnippet: "Çok fazla hatalı kod denemesi",
+    },
+    {
+      errorCode: "OTP_COOLDOWN_ACTIVE",
+      status: 429,
+      expectedSnippet: "bekleme süresinin dolmasını bekleyin",
+    },
+    {
+      errorCode: "INVALID_CURRENT_PASSWORD",
+      status: 400,
+      expectedSnippet: "Mevcut şifreniz hatalı",
+    },
+    {
+      errorCode: "PASSWORD_SAME_AS_OLD",
+      status: 400,
+      expectedSnippet: "mevcut şifrenizle aynı olamaz",
+    },
+    {
+      errorCode: "EMAIL_SERVICE_UNAVAILABLE",
+      status: 503,
+      expectedSnippet: "E-posta doğrulama servisine şu anda ulaşılamıyor",
+    },
+    {
+      errorCode: "MAIL_DELIVERY_FAILED",
+      status: 500,
+      expectedSnippet: "Doğrulama e-postası gönderilemedi",
+    },
+    {
+      errorCode: "OTP_SEND_FAILED",
+      status: 500,
+      expectedSnippet: "Doğrulama kodu oluşturulamadı",
+    },
   ];
 
   it.each(knownErrorCases)(
@@ -141,6 +186,30 @@ describe("ApiClientError & mapApiErrorToUserMessage", () => {
 
     expect(mapApiErrorToUserMessage(error)).toContain(
       "Hizmet geçici olarak kullanılamıyor",
+    );
+  });
+
+  it("501 ve 502/504 durum kodlarında teknik detay sızdırmadan açıklayıcı mesaj döner", () => {
+    const notImplemented = ApiClientError.fromApiError({
+      status: 501,
+      errorCode: "HTTP_501",
+      message: "Not Implemented",
+      path: "/api/v1/auth/forgot-password",
+      timestamp: "2026-12-10T17:00:00",
+    });
+    expect(mapApiErrorToUserMessage(notImplemented)).toBe(
+      "Bu özellik sunucu tarafında henüz aktif edilmemiş.",
+    );
+
+    const badGateway = ApiClientError.fromApiError({
+      status: 502,
+      errorCode: "HTTP_502",
+      message: "Bad Gateway",
+      path: "/api/v1/auth/forgot-password",
+      timestamp: "2026-12-10T17:00:00",
+    });
+    expect(mapApiErrorToUserMessage(badGateway)).toContain(
+      "Sunucu geçici olarak yanıt veremiyor",
     );
   });
 

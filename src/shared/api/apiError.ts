@@ -152,6 +152,24 @@ const ERROR_CODE_MESSAGES: Readonly<Record<string, string>> = {
     "Hesabınız güvenlik nedeniyle geçici olarak askıya alınmıştır.",
   USER_SUSPENDED:
     "Hesabınız güvenlik nedeniyle geçici olarak askıya alınmıştır.",
+  INVALID_OTP:
+    "Doğrulama kodu hatalı. Lütfen e-postanızdaki 6 haneli kodu kontrol edip tekrar deneyin.",
+  OTP_EXPIRED:
+    "Doğrulama kodunun süresi dolmuş. Lütfen yeni bir doğrulama kodu isteyin.",
+  OTP_MAX_ATTEMPTS_EXCEEDED:
+    "Çok fazla hatalı kod denemesi yaptınız. Lütfen yeni bir doğrulama kodu isteyin.",
+  OTP_COOLDOWN_ACTIVE:
+    "Yeni doğrulama kodu istemeden önce lütfen bekleme süresinin dolmasını bekleyin.",
+  INVALID_CURRENT_PASSWORD:
+    "Mevcut şifreniz hatalı. Lütfen kontrol edip tekrar deneyin.",
+  PASSWORD_SAME_AS_OLD:
+    "Yeni şifreniz mevcut şifrenizle aynı olamaz. Lütfen farklı bir şifre seçin.",
+  EMAIL_SERVICE_UNAVAILABLE:
+    "E-posta doğrulama servisine şu anda ulaşılamıyor. Lütfen kısa bir süre sonra tekrar deneyin.",
+  MAIL_DELIVERY_FAILED:
+    "Doğrulama e-postası gönderilemedi. Lütfen kısa bir süre sonra tekrar deneyin.",
+  OTP_SEND_FAILED:
+    "Doğrulama kodu oluşturulamadı veya gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
   FORBIDDEN: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
   NETWORK_ERROR:
     "Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.",
@@ -184,6 +202,14 @@ export function mapApiErrorToUserMessage(error: ApiClientError): string {
 
   if (error.status === 503) {
     return "Hizmet geçici olarak kullanılamıyor. Lütfen birkaç dakika sonra tekrar deneyin.";
+  }
+
+  if (error.status === 501) {
+    return "Bu özellik sunucu tarafında henüz aktif edilmemiş.";
+  }
+
+  if (error.status === 502 || error.status === 504) {
+    return "Sunucu geçici olarak yanıt veremiyor. Lütfen biraz sonra tekrar deneyin.";
   }
 
   if (error.status === 401) {

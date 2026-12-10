@@ -4,10 +4,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { defaultTokenStorage, type ApiClientError } from "@/shared/api";
 import { useToast } from "@/shared/components/ui";
+import { clearCooldownStorage } from "@/shared/hooks";
 import type { AuthResponseDto } from "@/shared/types";
 import { authApi } from "../api/authApi";
+import {
+  clearPendingResetEmail,
+  FORGOT_PASSWORD_COOLDOWN_KEY,
+} from "../lib/passwordResetStorage";
 import { useAuthStore } from "../store/authStore";
-import type { LoginRequestDto, RegisterRequestDto } from "../types/authTypes";
+import type {
+  ChangePasswordRequestDto,
+  ForgotPasswordRequestDto,
+  LoginRequestDto,
+  RegisterRequestDto,
+  ResetPasswordRequestDto,
+} from "../types/authTypes";
 import { AUTH_ME_QUERY_KEY } from "./useAuth";
 
 /**
@@ -131,6 +142,95 @@ export function useLogoutAll() {
           "Aktif tüm cihazlarınızdaki oturumlar sonlandırıldı. Lütfen tekrar giriş yapın.",
       });
       router.replace("/login");
+    },
+  });
+}
+
+/**
+ * Şifremi unuttum (`POST /api/v1/auth/forgot-password`) mutasyon kancası.
+ *
+ * Güvenlik Notu (User-Enumeration Koruması):
+ * - Backend 6.10 sözleşmesi kayıtlı/kayıtsız tüm e-postalar için sabit `200 OK` döner;
+ *   UI katmanı da her zaman aynı nötr bilgilendirme mesajını gösterir.
+ */
+export function useForgotPasswordMutation() {
+  return useMutation<void, ApiClientError, ForgotPasswordRequestDto>({
+    networkMode: "always",
+    mutationFn: (payload) => authApi.forgotPassword(payload),
+  });
+}
+
+/**
+ * 2FA OTP ile şifre sıfırlama (`POST /api/v1/auth/reset-password`) mutasyon kancası.
+ *
+ * Akış ve Global Oturum İptali:
+ * - Başarı anında bekleyen e-posta ve cooldown `sessionStorage` kayıtları temizlenir.
+ * - Backend tüm cihazlardaki oturumları iptal ettiği için varsa yerel oturum da
+ *   fail-secure temizlenir (`clearSession` + `queryClient.clear()`) ve kullanıcı
+ *   `/login?reason=password-reset` adresine yönlendirilir.
+ */
+export function useResetPasswordMutation() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { showToast } = useToast();
+
+  return useMutation<void, ApiClientError, ResetPasswordRequestDto>({
+    networkMode: "always",
+    mutationFn: (payload) => authApi.resetPassword(payload),
+    onSuccess: () => {
+      clearPendingResetEmail();
+      clearCooldownStorage(FORGOT_PASSWORD_COOLDOWN_KEY);
+      useAuthStore.getState().clearSession({ suppressRedirect: true });
+      queryClient.clear();
+      showToast({
+        variant: "success",
+        title: "Şifreniz Sıfırlandı",
+        message:
+          "Tüm cihazlardaki oturumlarınız sonlandırıldı. Yeni şifrenizle giriş yapabilirsiniz.",
+      });
+      router.replace("/login?reason=password-reset");
+    },
+  });
+}
+
+/**
+ * Oturumu açık kullanıcı için 2FA şifre değiştirme OTP'si isteme
+ * (`POST /api/v1/auth/change-password/otp`) mutasyon kancası.
+ */
+export function useRequestChangePasswordOtpMutation() {
+  return useMutation<void, ApiClientError, void>({
+    networkMode: "always",
+    mutationFn: () => authApi.requestChangePasswordOtp(),
+  });
+}
+
+/**
+ * 2FA OTP doğrulamalı şifre değiştirme (`PATCH /api/v1/auth/change-password`)
+ * mutasyon kancası.
+ *
+ * Akış ve Global Oturum İptali:
+ * - Backend 6.10 sözleşmesi şifre değişikliğinde tüm cihaz oturumlarını iptal eder;
+ *   bu nedenle yerel token'lar + TanStack Query önbelleği temizlenir ve kullanıcı
+ *   `/login?reason=password-changed` adresine yönlendirilir.
+ */
+export function useChangePasswordMutation() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { showToast } = useToast();
+
+  return useMutation<void, ApiClientError, ChangePasswordRequestDto>({
+    networkMode: "always",
+    mutationFn: (payload) => authApi.changePassword(payload),
+    onSuccess: () => {
+      useAuthStore.getState().clearSession({ suppressRedirect: true });
+      queryClient.clear();
+      showToast({
+        variant: "success",
+        title: "Şifreniz Güncellendi",
+        message:
+          "Güvenliğiniz için tüm cihazlardaki oturumlarınız sonlandırıldı. Yeni şifrenizle giriş yapın.",
+      });
+      router.replace("/login?reason=password-changed");
     },
   });
 }
