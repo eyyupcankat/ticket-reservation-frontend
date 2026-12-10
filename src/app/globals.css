@@ -1,26 +1,202 @@
 @import "tailwindcss";
 
+/**
+ * Süper Lig Bilet — Semantik Tasarım Token'ları ("Matchday Editorial")
+ *
+ * Tek kaynak sözleşme: `docs/design-system.md`
+ *
+ * Mimari Notlar:
+ * 1. `color-scheme: light` bilinçli olarak sabitlenmiştir: Koyu antrasit (#0A0D12) maç günü
+ *    üst barı/vitrin alanları ile yüksek kontrastlı açık okuma yüzeylerinin (#F6F7F9 / #FFFFFF)
+ *    OS dark-mode ayarıyla bozulmaması ve stadyum koltuk renklerinin (müsait/seçili/kilitli/satıldı)
+ *    her cihazda WCAG AA/AAA kontrastıyla görünmesi sağlanır.
+ * 2. `@theme inline` bloğu, `:root` CSS değişkenlerini doğrudan Tailwind v4 utility sınıflarına
+ *    (`bg-matchday`, `bg-brand`, `text-ink`, `bg-seat-available` vb.) bağlar.
+ * 3. `body` temel stilleri Tailwind v4 kuralları gereği `@layer base` içine alınmıştır; böylece
+ *    bileşenlerdeki utility sınıflarını (`font-mono`, `bg-*` vb.) asla ezmez.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* ── Yüzeyler & Çerçeveler (Matchday Obsidian + Daylight Canvas) ── */
+  --surface-matchday: #0a0d12;
+  --surface-matchday-elevated: #141923;
+  --surface-matchday-border: #242c3a;
+  --surface-canvas: #f6f7f9;
+  --surface-card: #ffffff;
+  --surface-subtle: #eef1f5;
+  --line-default: #dfe4ec;
+  --line-strong: #c4cdd9;
+
+  /* ── Metin Hiyerarşisi (Ink) ── */
+  --ink-primary: #0f141c;
+  --ink-secondary: #475467;
+  --ink-muted: #667085;
+  --ink-inverse: #f8fafc;
+  --ink-inverse-muted: #98a2b3;
+
+  /* ── Marka Vurgusu ("Süper Lig Crimson") ── */
+  --brand-primary: #c8102e;
+  --brand-hover: #a50d25;
+  --brand-active: #8a0b1f;
+  --brand-soft: #fdf2f4;
+  --brand-border: #f6c8d0;
+  --brand-ink: #8f0d22;
+  --ring-focus: #c8102e;
+
+  /* ── Stadyum Koltuk Durumları (Backend SeatStatus + UI SELECTED) ── */
+  --seat-available: #16a34a;
+  --seat-available-soft: #dcfce7;
+  --seat-available-border: #86efac;
+  --seat-available-ink: #14532d;
+
+  --seat-selected: #1d4ed8;
+  --seat-selected-soft: #dbeafe;
+  --seat-selected-border: #93c5fd;
+  --seat-selected-ink: #1e3a8a;
+
+  --seat-locked: #d97706;
+  --seat-locked-soft: #fef3c7;
+  --seat-locked-border: #fcd34d;
+  --seat-locked-ink: #78350f;
+
+  --seat-sold: #94a3b8;
+  --seat-sold-soft: #f1f5f9;
+  --seat-sold-border: #cbd5e1;
+  --seat-sold-ink: #475569;
+
+  --seat-blocked: #475569;
+  --seat-blocked-soft: #e2e8f0;
+  --seat-blocked-border: #94a3b8;
+  --seat-blocked-ink: #1e293b;
+
+  /* ── Sistem & Domain Geri Bildirim Token'ları ── */
+  --status-success: #15803d;
+  --status-success-soft: #ecfdf3;
+  --status-success-border: #a7f3d0;
+  --status-success-ink: #14532d;
+
+  --status-warning: #b45309;
+  --status-warning-soft: #fffbeb;
+  --status-warning-border: #fde68a;
+  --status-warning-ink: #78350f;
+
+  --status-danger: #b91c1c;
+  --status-danger-soft: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-danger-ink: #7f1d1d;
+
+  --status-info: #1d4ed8;
+  --status-info-soft: #eff6ff;
+  --status-info-border: #bfdbfe;
+  --status-info-ink: #1e3a8a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Uyumluluk için temel background/foreground eşlemeleri */
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--ink-primary);
+
+  /* Yüzeyler & Çerçeveler */
+  --color-matchday: var(--surface-matchday);
+  --color-matchday-elevated: var(--surface-matchday-elevated);
+  --color-matchday-border: var(--surface-matchday-border);
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-line: var(--line-default);
+  --color-line-strong: var(--line-strong);
+
+  /* Metinler */
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-ink-inverse-muted: var(--ink-inverse-muted);
+
+  /* Marka */
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-brand-ink: var(--brand-ink);
+  --color-focus: var(--ring-focus);
+
+  /* Koltuk Durumları */
+  --color-seat-available: var(--seat-available);
+  --color-seat-available-soft: var(--seat-available-soft);
+  --color-seat-available-border: var(--seat-available-border);
+  --color-seat-available-ink: var(--seat-available-ink);
+
+  --color-seat-selected: var(--seat-selected);
+  --color-seat-selected-soft: var(--seat-selected-soft);
+  --color-seat-selected-border: var(--seat-selected-border);
+  --color-seat-selected-ink: var(--seat-selected-ink);
+
+  --color-seat-locked: var(--seat-locked);
+  --color-seat-locked-soft: var(--seat-locked-soft);
+  --color-seat-locked-border: var(--seat-locked-border);
+  --color-seat-locked-ink: var(--seat-locked-ink);
+
+  --color-seat-sold: var(--seat-sold);
+  --color-seat-sold-soft: var(--seat-sold-soft);
+  --color-seat-sold-border: var(--seat-sold-border);
+  --color-seat-sold-ink: var(--seat-sold-ink);
+
+  --color-seat-blocked: var(--seat-blocked);
+  --color-seat-blocked-soft: var(--seat-blocked-soft);
+  --color-seat-blocked-border: var(--seat-blocked-border);
+  --color-seat-blocked-ink: var(--seat-blocked-ink);
+
+  /* Sistem Durumları */
+  --color-status-success: var(--status-success);
+  --color-status-success-soft: var(--status-success-soft);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-success-ink: var(--status-success-ink);
+
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-soft: var(--status-warning-soft);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-warning-ink: var(--status-warning-ink);
+
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-soft: var(--status-danger-soft);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-status-danger-ink: var(--status-danger-ink);
+
+  --color-status-info: var(--status-info);
+  --color-status-info-soft: var(--status-info-soft);
+  --color-status-info-border: var(--status-info-border);
+  --color-status-info-ink: var(--status-info-ink);
+
+  /* Tipografi: Next.js `next/font/google` tarafından `<html>` üzerine enjekte edilen değişkenler */
+  --font-sans:
+    var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/**
+ * Fiyat (`₺1.250`), 10 dk kilit sayacı (`09:42`), maç saati (`19:00`) ve `seatCode`
+ * (`KUZEY-101-A-14`) metinleri için sabit genişlikli sayısal hizalama yardımcısı.
+ */
+@utility tabular-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  ::selection {
+    background-color: var(--brand-soft);
+    color: var(--brand-ink);
+  }
 }

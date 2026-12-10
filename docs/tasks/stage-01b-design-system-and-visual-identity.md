@@ -14,13 +14,13 @@ Aşama 1 ile kurulan sağlam teknik çekirdeğin (Strict TypeScript, `httpClient
 ## 2. Alt Görevler (Sub-tasks)
 
 ### Görev 1B.1: Tasarım Sözleşmesi (`docs/design-system.md`), Semantic Token'lar & Tipografi
-- [ ] 1. **Branch & Paket Kurulumu (WSL 2 Terminal):**
+- [x] 1. **Branch & Paket Kurulumu (WSL 2 Terminal):**
   - `feat/stage-01b-design-system` dalının açılması.
   - `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority` paketlerinin üretim bağımlılığı olarak kurulması.
-- [ ] 2. **Tasarım Sözleşmesi (`docs/design-system.md`):**
+- [x] 2. **Tasarım Sözleşmesi (`docs/design-system.md`):**
   - Renk paleti & semantik roller (yüzeyler, marka vurgusu, koltuk durum token'ları: `available`, `selected`, `locked`, `sold`, `blocked`).
   - Tipografi ölçeği (`Plus Jakarta Sans` + `JetBrains Mono`), boşluk/köşe yarıçapı kuralları, kulüp renk şeridi kullanımı ve gerçek stadyum görselleri lisans tablosu.
-- [ ] 3. **Tailwind v4 `@theme` & Font Yapılandırması:**
+- [x] 3. **Tailwind v4 `@theme` & Font Yapılandırması:**
   - `src/app/globals.css` içine semantik CSS değişkenleri ve `@theme inline` token eşlemelerinin eklenmesi.
   - `src/app/layout.tsx` içinde `Plus Jakarta Sans` + `JetBrains Mono` (`next/font/google`) bağlanması.
 
