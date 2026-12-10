@@ -1,0 +1,200 @@
+import type { ApiError } from "@/shared/types";
+
+export interface ApiClientErrorOptions {
+  status: number;
+  errorCode: string;
+  rawMessage: string | Record<string, string>;
+  path: string;
+  timestamp?: string;
+  fieldErrors?: Record<string, string>;
+  cause?: unknown;
+}
+
+/**
+ * Bir değerin alan bazlı validasyon hata haritası (`Record<string, string>`) olup olmadığını
+ * `any` kullanmadan runtime'da daraltır.
+ */
+function isStringRecord(value: unknown): value is Record<string, string> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  return Object.values(value).every((entry) => typeof entry === "string");
+}
+
+/**
+ * Bilinmeyen bir JSON gövdesinin backend `ApiError` sözleşmesine uyup uymadığını doğrular.
+ *
+ * Neden var?
+ * - HTTP istemcisinde `response.json()` çıktısı `unknown` olarak ele alınır.
+ * - Proxy/Gateway kaynaklı JSON dışı veya farklı şekilli hata yanıtlarında runtime çökmesini önler.
+ */
+export function isApiErrorPayload(value: unknown): value is ApiError {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  const hasValidMessage =
+    typeof candidate.message === "string" || isStringRecord(candidate.message);
+
+  return (
+    typeof candidate.status === "number" &&
+    typeof candidate.errorCode === "string" &&
+    hasValidMessage &&
+    typeof candidate.path === "string" &&
+    typeof candidate.timestamp === "string"
+  );
+}
+
+/**
+ * Tüm HTTP/API hatalarını tek standartta taşıyan istemci hata sınıfı.
+ *
+ * Spring Boot Karşılığı:
+ * - Backend'deki `BaseException(ErrorMessage)` sınıfının frontend karşılığıdır.
+ * - `httpClient` tüm 4xx/5xx ve ağ kesintisi hatalarını bu sınıfa çevirir; UI katmanı ham `Response`
+ *   nesneleriyle değil yalnızca `ApiClientError` ve `mapApiErrorToUserMessage` ile konuşur.
+ */
+export class ApiClientError extends Error {
+  readonly status: number;
+  readonly errorCode: string;
+  readonly fieldErrors?: Record<string, string>;
+  readonly rawMessage: string | Record<string, string>;
+  readonly path: string;
+  readonly timestamp?: string;
+
+  constructor(options: ApiClientErrorOptions) {
+    const summary =
+      typeof options.rawMessage === "string"
+        ? options.rawMessage
+        : "Doğrulama hatası oluştu.";
+
+    super(summary, { cause: options.cause });
+    this.name = "ApiClientError";
+    this.status = options.status;
+    this.errorCode = options.errorCode;
+    this.rawMessage = options.rawMessage;
+    this.path = options.path;
+    this.timestamp = options.timestamp;
+    this.fieldErrors = options.fieldErrors;
+
+    // ES hedefi ve alt sınıf zincirinde `instanceof ApiClientError` güvenliğini garanti eder
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+
+  /**
+   * Backend'den gelen standart `ApiError` gövdesini `ApiClientError` örneğine dönüştürür.
+   * `message` alan bazlı map ise (400 Jakarta Bean Validation) otomatik olarak `fieldErrors` alanına ayırır.
+   */
+  static fromApiError(payload: ApiError): ApiClientError {
+    const fieldErrors = isStringRecord(payload.message)
+      ? payload.message
+      : undefined;
+
+    return new ApiClientError({
+      status: payload.status,
+      errorCode: payload.errorCode,
+      rawMessage: payload.message,
+      path: payload.path,
+      timestamp: payload.timestamp,
+      fieldErrors,
+    });
+  }
+
+  /**
+   * Çevrimdışı kalma, DNS veya ağ kopması (TypeError) durumları için standart hata üretir.
+   */
+  static network(path: string, cause?: unknown): ApiClientError {
+    return new ApiClientError({
+      status: 0,
+      errorCode: "NETWORK_ERROR",
+      rawMessage: "Ağ bağlantısı kurulamadı.",
+      path,
+      cause,
+    });
+  }
+}
+
+/**
+ * Kritik backend `errorCode` değerlerinin kullanıcı dostu Türkçe mesaj eşleme tablosu.
+ * Yeni domain kodları eklendikçe yalnızca bu harita genişletilir (OCP).
+ */
+const ERROR_CODE_MESSAGES: Readonly<Record<string, string>> = {
+  SEAT_ALREADY_LOCKED:
+    "Bu koltuk şu anda başka bir taraftar tarafından kilitlendi. Lütfen başka bir koltuk seçin.",
+  TICKET_PURCHASE_IN_PROGRESS:
+    "Bu koltuk için ödeme işlemi halihazırda devam ediyor. Lütfen birkaç saniye bekleyin.",
+  ORGANIZER_KYC_REQUIRED:
+    "Etkinlik oluşturabilmek için önce kulüp/organizatör KYC doğrulamanızı tamamlamanız gerekiyor.",
+  ORGANIZER_PAYOUT_FROZEN:
+    "Organizatör hesabının hakediş ödemeleri güvenlik nedeniyle dondurulmuştur. Yeni işlem yapılamaz.",
+  VENUE_SCHEDULE_CONFLICT:
+    "Seçilen stadyumda bu tarih ve saat aralığında başka bir etkinlik bulunuyor.",
+  IDEMPOTENCY_KEY_REQUIRED:
+    "İşlem güvenlik anahtarı (Idempotency-Key) eksik. Lütfen sayfayı yenileyip tekrar deneyin.",
+  IDEMPOTENCY_PAYLOAD_MISMATCH:
+    "Aynı işlem anahtarıyla farklı bilgi gönderildi. Güvenliğiniz için işlemi yeniden başlatın.",
+  TICKET_ALREADY_USED:
+    "Bu bilet stadyum turnikesinde daha önce kullanılmış.",
+  EVENT_NOT_ACTIVE_FOR_ENTRY:
+    "Bu etkinlik şu anda stadyum girişi için aktif değil.",
+  PAYMENT_GATEWAY_UNAVAILABLE:
+    "Ödeme altyapısına şu anda ulaşılamıyor. Kartınızdan çekim yapılmadı; lütfen biraz sonra tekrar deneyin.",
+  UNAUTHORIZED:
+    "Oturumunuzun süresi doldu veya giriş yapmanız gerekiyor.",
+  FORBIDDEN: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
+  NETWORK_ERROR:
+    "Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+};
+
+const DEFAULT_FALLBACK_MESSAGE =
+  "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.";
+
+/**
+ * `ApiClientError` nesnesini kullanıcıya güvenle gösterilebilecek anlaşılır Türkçe mesaja çevirir.
+ *
+ * Öncelik Sırası (Fail-Secure):
+ * 1. Bilinen spesifik `errorCode` eşleşmesi (domain bağlamı en yüksek önceliklidir).
+ * 2. Kritik HTTP durum kodları (`429` Rate Limit, `503` Redis/Gateway kesintisi, `401`, `403`, `404`).
+ * 3. Alan bazlı form validasyon hataları (`fieldErrors` mevcutsa yönlendirici özet).
+ * 4. Bilinmeyen kod/sunucu hatalarında teknik detay sızdırmayan güvenli genel mesaj.
+ *
+ * @param error Yakalanan `ApiClientError` örneği
+ * @returns Kullanıcı arayüzünde gösterilecek Türkçe hata mesajı
+ */
+export function mapApiErrorToUserMessage(error: ApiClientError): string {
+  const mappedByCode = ERROR_CODE_MESSAGES[error.errorCode];
+  if (mappedByCode) {
+    return mappedByCode;
+  }
+
+  if (error.status === 429) {
+    return "Çok fazla istek gönderdiniz. Lütfen kısa bir süre bekleyip tekrar deneyin.";
+  }
+
+  if (error.status === 503) {
+    return "Hizmet geçici olarak kullanılamıyor. Lütfen birkaç dakika sonra tekrar deneyin.";
+  }
+
+  if (error.status === 401) {
+    return "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.";
+  }
+
+  if (error.status === 403) {
+    return "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.";
+  }
+
+  if (error.status === 404) {
+    return "Aradığınız kayıt bulunamadı.";
+  }
+
+  if (
+    (error.status === 400 || error.status === 422) &&
+    error.fieldErrors &&
+    Object.keys(error.fieldErrors).length > 0
+  ) {
+    return "Lütfen formdaki hatalı alanları kontrol edip tekrar deneyin.";
+  }
+
+  return DEFAULT_FALLBACK_MESSAGE;
+}

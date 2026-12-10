@@ -65,14 +65,14 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
 ---
 
 ### Görev 1.4: Backend Sözleşme Tipleri & Merkezi `ApiError` Eşleyici
-- [ ] 1. **Sözleşme Tipleri (`src/shared/types/`):**
+- [x] 1. **Sözleşme Tipleri (`src/shared/types/`):**
   - `api.ts`: `ControllerResponse<T>`, `PageResponse<T>`, `ApiError<T>`, `GraphQlErrorResponse`.
   - `domain.ts`: `Role`, `SubMerchantType`, `EventStatus`, `SeatStatus`, `TicketStatus`, `PayoutStatus`, `ReportReason`, `ReportStatus` ile `UserResponseDto`, `AuthResponseDto`, `VenueResponseDto`, `EventResponseDto`, `EventMetadataDto`, `SuperLigMatchAttributes`, `SeatResponseDto`, `TicketResponseDto`.
   - `PageResponse` normalizasyon yardımcısı (`normalizePageResponse` — Jackson'ın `isFirst`/`first` farkını güvenle normalize eder).
-- [ ] 2. **Hata Sınıfı & Mesaj Eşleyici (`src/shared/api/apiError.ts`):**
+- [x] 2. **Hata Sınıfı & Mesaj Eşleyici (`src/shared/api/apiError.ts`):**
   - `ApiClientError extends Error`: `status`, `errorCode`, `fieldErrors?`, `rawMessage`, `path`.
   - `mapApiErrorToUserMessage(error: ApiClientError): string`: Kritik backend kodlarının (`SEAT_ALREADY_LOCKED`, `TICKET_PURCHASE_IN_PROGRESS`, `ORGANIZER_KYC_REQUIRED`, `ORGANIZER_PAYOUT_FROZEN`, `VENUE_SCHEDULE_CONFLICT`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_PAYLOAD_MISMATCH`, `TICKET_ALREADY_USED`, `EVENT_NOT_ACTIVE_FOR_ENTRY`, `PAYMENT_GATEWAY_UNAVAILABLE`, HTTP `429` Rate Limit ve `503` Redis/Gateway kesintisi) anlaşılır Türkçe mesajlara eşlenmesi; bilinmeyen kodlarda güvenli genel mesaj dönüşü.
-- [ ] 3. **TDD Test Paketi:**
+- [x] 3. **TDD Test Paketi:**
   - `apiError.test.ts`: Bilinen her `errorCode`, alan bazlı validasyon map'i (`400`), `429`, `503` ve bilinmeyen hata kodu fallback testleri.
 
 ---
