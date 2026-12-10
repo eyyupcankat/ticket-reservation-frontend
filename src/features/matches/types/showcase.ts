@@ -1,15 +1,32 @@
+import type { EventStatus } from "@/shared/types";
+
+/**
+ * Canlı koltuk müsaitlik durumuna göre UI rozeti ve doluluk çubuğu seviyesi.
+ * - `"unknown"`: `available-count` henüz yükleniyor veya tekil sorgu hata verdi (zarif degrade).
+ * - `"sold-out"`: Kalan koltuk sayısı `0`.
+ */
+export type ShowcaseDemandLevel =
+  | "available"
+  | "low"
+  | "high-demand"
+  | "sold-out"
+  | "unknown";
+
 /**
  * Ana sayfa vitrini ve maç fikstürü bileşenlerinin tükettiği görünüm modeli (ViewModel).
  *
  * Neden `EventResponseDto`'dan ayrı ince bir arayüz?
- * - Görev 1B.3'te vitrin gerçekçi Süper Lig maç önizlemesiyle beslenir; Aşama 3'te canlı
- *   `GET /api/v1/events` + `GET /api/v1/seats/available-count` yanıtları bu modele map edilerek
- *   `MatchdayHero` ve `FixtureRowList` bileşenleri tek satır değişmeden canlı veriye geçer (DIP/OCP).
+ * - Canlı `GET /api/v1/events`, `GET /api/v1/venues` ve `GET /api/v1/seats/available-count`
+ *   yanıtları `mapEventToShowcaseMatch()` üzerinden bu modele dönüştürülür; böylece UI
+ *   bileşenleri backend şema ayrıntılarından veya eksik `extraAttributes` durumlarından izole kalır.
+ * - `minPriceTry` sunucudan gelmediğinde istemcide sahte fiyat üretilmez (`null`), UI
+ *   `"Koltuk Seçiminde"` etiketini gösterir (`AGENTS.md` No Price Tampering kuralı).
  */
 export interface ShowcaseMatchItem {
   id: string;
-  matchWeek: number;
-  season: string;
+  league: string;
+  matchWeek: number | null;
+  season: string | null;
   homeTeam: string;
   awayTeam: string;
   homeTeamCode: string;
@@ -20,16 +37,20 @@ export interface ShowcaseMatchItem {
   dateLabel: string;
   /** 24 saatlik başlama saati (örn: "19:00") */
   kickoffTime: string;
-  /** Kapı açılış saati (örn: "17:00") */
-  doorsOpenTime: string;
-  /** Sunucu referanslı başlangıç bilet fiyatı (TL) */
-  minPriceTry: number;
-  /** Kalan müsait koltuk sayısı */
-  availableSeats: number;
-  /** Stadyum toplam kapasitesi (doluluk yüzdesi hesabı için) */
-  totalCapacity: number;
+  /** Kapı açılış saati (örn: "17:00" veya bilinmiyorsa `null`) */
+  doorsOpenTime: string | null;
+  /** Sunucu kaynaklı başlangıç fiyatı (TL); sunulmamışsa `null` */
+  minPriceTry: number | null;
+  /** Kalan müsait koltuk sayısı (`available-count` yüklenemediyse `null`) */
+  availableSeats: number | null;
+  /** Stadyum toplam kapasitesi (`venue.capacity` veya katalog eşleşmesi; yoksa `null`) */
+  totalCapacity: number | null;
   /** Satış yoğunluğu durumu (semantik Badge eşlemesi için) */
-  demandLevel: "available" | "low" | "high-demand";
+  demandLevel: ShowcaseDemandLevel;
   /** Derbi / öne çıkan karşılaşma işareti */
-  isDerby?: boolean;
+  isDerby: boolean;
+  /** Admin resmi onay rozeti */
+  isVerified: boolean;
+  /** Backend `EventStatus` değeri (`PUBLISHED` dışındaki durumlarda aksiyon kilitlenir) */
+  status: EventStatus;
 }

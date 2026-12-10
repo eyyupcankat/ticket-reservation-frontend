@@ -25,6 +25,8 @@ const DEMAND_BADGE_MAP: Record<
   available: { variant: "available", label: "Müsait" },
   low: { variant: "warning", label: "Son Koltuklar" },
   "high-demand": { variant: "locked", label: "Yoğun Talep" },
+  "sold-out": { variant: "sold", label: "Tükendi" },
+  unknown: { variant: "default", label: "Tribünü İncele" },
 };
 
 /**
@@ -75,13 +77,20 @@ export function FixtureRowList({
             const homeColors = getClubColors(match.homeTeamCode);
             const awayColors = getClubColors(match.awayTeamCode);
             const badgeConfig = DEMAND_BADGE_MAP[match.demandLevel];
-            const remainingRatio = Math.min(
-              100,
-              Math.max(
-                4,
-                Math.round((match.availableSeats / match.totalCapacity) * 100),
-              ),
-            );
+            const remainingRatio =
+              match.availableSeats !== null &&
+              match.totalCapacity !== null &&
+              match.totalCapacity > 0
+                ? Math.min(
+                    100,
+                    Math.max(
+                      4,
+                      Math.round(
+                        (match.availableSeats / match.totalCapacity) * 100,
+                      ),
+                    ),
+                  )
+                : null;
 
             return (
               <li
@@ -159,25 +168,31 @@ export function FixtureRowList({
                     <Badge variant={badgeConfig.variant}>
                       {badgeConfig.label}
                     </Badge>
-                    <div className="flex w-32 flex-col gap-1 sm:w-full sm:max-w-[160px]">
-                      <div
-                        aria-hidden="true"
-                        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle"
-                      >
+                    <div className="flex w-36 flex-col gap-1 sm:w-full sm:max-w-[170px]">
+                      {remainingRatio !== null && match.availableSeats !== null && match.availableSeats > 0 && (
                         <div
-                          className={cn(
-                            "h-full rounded-full",
-                            match.demandLevel === "low"
-                              ? "bg-status-warning"
-                              : match.demandLevel === "high-demand"
-                                ? "bg-seat-locked"
-                                : "bg-seat-available",
-                          )}
-                          style={{ width: `${remainingRatio}%` }}
-                        />
-                      </div>
+                          aria-hidden="true"
+                          className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle"
+                        >
+                          <div
+                            className={cn(
+                              "h-full rounded-full",
+                              match.demandLevel === "low"
+                                ? "bg-status-warning"
+                                : match.demandLevel === "high-demand"
+                                  ? "bg-seat-locked"
+                                  : "bg-seat-available",
+                            )}
+                            style={{ width: `${remainingRatio}%` }}
+                          />
+                        </div>
+                      )}
                       <span className="tabular-data text-[11px] text-ink-muted">
-                        {formatCountTr(match.availableSeats)} koltuk müsait
+                        {match.availableSeats === null
+                          ? "Koltuk durumu tribünde"
+                          : match.availableSeats === 0
+                            ? "Müsait koltuk kalmadı"
+                            : `${formatCountTr(match.availableSeats)} koltuk müsait`}
                       </span>
                     </div>
                   </div>
@@ -185,9 +200,13 @@ export function FixtureRowList({
                   {/* Fiyat & Aksiyon */}
                   <div className="flex items-center justify-between gap-3 border-t border-line pt-3 sm:col-span-2 sm:justify-end sm:border-t-0 sm:pt-0">
                     <div className="sm:text-right">
-                      <p className="text-[11px] text-ink-muted">Başlangıç</p>
+                      <p className="text-[11px] text-ink-muted">
+                        {match.minPriceTry !== null ? "Başlangıç" : "Fiyat"}
+                      </p>
                       <p className="tabular-data text-sm font-semibold text-ink">
-                        {formatTryCurrency(match.minPriceTry)}
+                        {match.minPriceTry !== null
+                          ? formatTryCurrency(match.minPriceTry)
+                          : "Koltuk Seçiminde"}
                       </p>
                     </div>
                     <Link

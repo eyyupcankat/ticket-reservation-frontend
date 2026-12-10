@@ -115,7 +115,7 @@ ticket-reservation-frontend/
 * [x] **2.5 Profil Yönetimi (`PUT /api/v1/users/{id}`):** İsim/telefon güncelleme, hesap askı (`isSuspended`) ve onay (`isVerified`) rozetlerinin gösterimi + testleri.
 
 ### 🎯 AŞAMA 3: Süper Lig Maç Keşfi, Stadyumlar & Topluluk Güvenliği
-* [ ] **3.1 Ana Sayfa (Süper Lig Vitrin) & Haftanın Maçları:** Hero alanı, yaklaşan derbi/haftanın maçları kartları, `eventDetails.extraAttributes` (`homeTeam`, `awayTeam`, `matchWeek`, `league`) ayrıştırıcısı ve testleri.
+* [x] **3.1 Ana Sayfa (Süper Lig Vitrin) & Haftanın Maçları:** Hero alanı, yaklaşan derbi/haftanın maçları kartları, `eventDetails.extraAttributes` (`homeTeam`, `awayTeam`, `matchWeek`, `league`) ayrıştırıcısı ve testleri.
 * [ ] **3.2 Dinamik Maç Filtreleme & Sayfalama (`GET /api/v1/events`):** Takım/maç adı, stadyum, tarih aralığı, onaylı etkinlik filtresi, URL query-string senkronizasyonu (`?name=...&page=0`) ve `PageResponse` sayfalama bileşeni + testleri.
 * [ ] **3.3 Maç Detay & Stadyum Bilgi Sayfası (`/matches/[id]`):** Maç takvimi, stadyum adresi/kapasitesi, kalan müsait koltuk sayısı (`GET /api/v1/seats/available-count`), kapı açılış saati ve kurallar (`guidelines`) gösterimi + testleri.
 * [ ] **3.4 Topluluk Şikayet / Fraud Bildirimi (`POST /api/v1/events/{id}/reports`):** Doğrulanmış biletli kullanıcılar için şikayet modal'ı (`FAKE_EVENT`, `VENUE_MISMATCH`, `ORGANIZER_FRAUD`, `INAPPROPRIATE_CONTENT`), mükerrer şikayet (`409`) ve `SUSPENDED` uyarı bandı + testleri.

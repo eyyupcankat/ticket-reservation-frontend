@@ -8,6 +8,7 @@ import {
 
 const DERBY_MATCH: ShowcaseMatchItem = {
   id: "11111111-1111-4111-8111-111111111111",
+  league: "Trendyol Süper Lig",
   matchWeek: 24,
   season: "2026–2027",
   homeTeam: "Galatasaray",
@@ -24,10 +25,13 @@ const DERBY_MATCH: ShowcaseMatchItem = {
   totalCapacity: 52600,
   demandLevel: "high-demand",
   isDerby: true,
+  isVerified: true,
+  status: "PUBLISHED",
 };
 
 const REGULAR_MATCH: ShowcaseMatchItem = {
   id: "44444444-4444-4444-8444-444444444444",
+  league: "Trendyol Süper Lig",
   matchWeek: 24,
   season: "2026–2027",
   homeTeam: "Trabzonspor",
@@ -43,6 +47,9 @@ const REGULAR_MATCH: ShowcaseMatchItem = {
   availableSeats: 14800,
   totalCapacity: 40782,
   demandLevel: "available",
+  isDerby: false,
+  isVerified: true,
+  status: "PUBLISHED",
 };
 
 describe("MatchdayHero", () => {

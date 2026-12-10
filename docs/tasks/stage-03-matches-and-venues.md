@@ -27,21 +27,21 @@ Bu aşamanın sonunda taraftarlar ana sayfada canlı Süper Lig maçlarını gö
 ## 2. Alt Görevler (Sub-tasks)
 
 ### Görev 3.1: Branch Kurulumu, Events/Venues API Katmanı, `extraAttributes` Zod Ayrıştırıcısı & Canlı Ana Sayfa Vitrini (`/`)
-- [ ] 1. **Branch & Bounded Context İskeleti (WSL 2 Terminal):**
+- [x] 1. **Branch & Bounded Context İskeleti (WSL 2 Terminal):**
   - Temiz `main` dalı üzerinden `feat/stage-03-matches-venues` dalının açılması.
   - Feature sınırlarının (`src/features/matches/` ve `src/features/venues/`) yalnızca kendi `index.ts` public API'leri üzerinden dışa açılması.
-- [ ] 2. **`extraAttributes` Zod Şeması, Mapper & DTO Tipleri:**
+- [x] 2. **`extraAttributes` Zod Şeması, Mapper & DTO Tipleri:**
   - `src/features/matches/types/matchTypes.ts`: `EventFilterParams`, `AvailableSeatCountResponse` (sayı veya DTO uyumu), `CreateEventReportRequestDto`, `EventReportResponseDto`.
   - `src/features/matches/schemas/matchSchemas.ts`: `superLigMatchAttributesSchema`, `eventMetadataSchema` ve güvenli `parseMatchAttributes(event)` yardımcısı (eksik meta veride `"Ev - Deplasman"` başlık ayrıştırma fallback'i dahil).
   - `src/features/matches/lib/matchMapper.ts`: `EventResponseDto` + opsiyonel `availableSeats` & `VenueResponseDto` verisini mevcut `ShowcaseMatchItem` görünüm modeline dönüştüren `mapEventToShowcaseMatch()`, Türkçe tarih/saat formatlayıcıları ve doluluk/derbi türeticileri.
-- [ ] 3. **API İstemcileri & TanStack Query Hook'ları:**
+- [x] 3. **API İstemcileri & TanStack Query Hook'ları:**
   - `src/features/matches/api/matchesApi.ts`: `getEvents(params, signal)`, `getEventById(eventId, signal)`, `getAvailableSeatCount(eventId, signal)`, `createEventReport(eventId, payload)` — tümü `httpClient` üzerinden (`skipAuth: true` yalnızca public okuma uçlarında).
   - `src/features/venues/api/venuesApi.ts`: `getVenues(params, signal)`, `getVenueById(venueId, signal)`.
   - `src/features/matches/hooks/useMatchesQueries.ts`: `useEventsQuery`, `useEventDetailQuery`, `useAvailableSeatCountQuery`.
   - `src/features/venues/hooks/useVenuesQueries.ts`: `useVenuesQuery`, `useVenueDetailQuery`.
-- [ ] 4. **Canlı Ana Sayfa Vitrini (`HomeShowcaseView`):**
+- [x] 4. **Canlı Ana Sayfa Vitrini (`HomeShowcaseView`):**
   - `src/app/page.tsx` içinde statik `SHOWCASE_MATCHES` yerine canlı `GET /api/v1/events` (yaklaşan onaylı/yayındaki maçlar) ve `GET /api/v1/venues` verisini bağlayan istemci vitrin orkestratörü; mevcut `MatchdayHero`, `FixtureRowList` ve `StadiumShowcaseGrid` görsel kalitesini koruyarak yüklenme durumu, boş fikstür durumu ve `503`/ağ hatasında "Tekrar Dene" aksiyonu sunma.
-- [ ] 5. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 5. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `matchSchemas.test.ts`, `matchMapper.test.ts`, `matchesApi.test.ts`, `HomeShowcaseView.test.tsx`.
 
 ---

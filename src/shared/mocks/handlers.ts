@@ -96,4 +96,33 @@ export const handlers = [
       { status: 200 },
     );
   }),
+
+  http.get(`${TEST_API_BASE_URL}/api/v1/venues`, () => {
+    return HttpResponse.json(
+      wrapControllerResponse({
+        content: [
+          {
+            id: "33333333-3333-4333-8333-333333333333",
+            name: "RAMS Park",
+            city: "İstanbul",
+            address: "Huzur Mah. Metin Oktay Cad., Sarıyer/İstanbul",
+            capacity: 52600,
+            createdAt: "2026-12-01T10:00:00",
+            updatedAt: "2026-12-01T10:00:00",
+          },
+        ],
+        pageNumber: 0,
+        pageSize: 10,
+        totalElements: 1,
+        totalPages: 1,
+        first: true,
+        last: true,
+      }),
+      { status: 200 },
+    );
+  }),
+
+  http.get(`${TEST_API_BASE_URL}/api/v1/seats/available-count`, () => {
+    return HttpResponse.json(wrapControllerResponse(1840), { status: 200 });
+  }),
 ];
