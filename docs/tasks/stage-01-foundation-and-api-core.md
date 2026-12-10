@@ -103,14 +103,14 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
 ---
 
 ### Görev 1.6: Global Providers & Uygulama Kabuğu (App Shell)
-- [ ] 1. **TanStack Query & Toast Providers (`src/app/providers.tsx`):**
+- [x] 1. **TanStack Query & Toast Providers (`src/app/providers.tsx`):**
   - `'use client'` sınırında `QueryClient` konfigürasyonu (`retry`: `4xx` istemci hatalarında retry **yapma**, yalnızca ağ/`5xx` hatalarında max 1 retry; `staleTime: 30_000`).
   - Erişilebilir Toast bildirim sistemi (`role="status"` / `aria-live="polite"`).
-- [ ] 2. **App Shell & Layout (`src/shared/components/layout/`):**
+- [x] 2. **App Shell & Layout (`src/shared/components/layout/`):**
   - `Navbar`: Süper Lig markası, `Maçlar`, `Stadyumlar`, giriş durumuna göre `Biletlerim` / `Organizatör Paneli` / `Admin Paneli` / `Giriş Yap` bağlantıları, mobil menü.
   - `Footer` ve beklenmedik render çökmelerini yakalayan `ErrorBoundary`.
   - `src/app/layout.tsx` ve temiz ilk ana sayfa (`src/app/page.tsx`) bağlantısı.
-- [ ] 3. **TDD Test Paketi:**
+- [x] 3. **TDD Test Paketi:**
   - `Navbar.test.tsx`: Anonim kullanıcı, `USER`, `ORGANIZER` ve `ADMIN` rolleri için doğru navigasyon bağlantılarının göründüğü testi.
   - `ErrorBoundary.test.tsx`: Alt bileşen hata fırlattığında fallback UI + "Tekrar Dene" butonunun çalıştığı testi.
 

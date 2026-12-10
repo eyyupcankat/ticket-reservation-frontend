@@ -97,7 +97,7 @@ ticket-reservation-frontend/
 * [x] **1.3 Test Altyapısı (Vitest + React Testing Library + MSW):** `vitest.config.ts`, `jsdom` ortamı, `src/shared/mocks/` (MSW server & temel handler'lar) ve ilk duman (smoke) testinin yeşile geçirilmesi.
 * [x] **1.4 Backend Sözleşme Tipleri & Merkezi Hata Eşleyici (`ApiError`):** `ControllerResponse<T>`, `PageResponse<T>`, `ApiError<T>`, tüm backend enum'ları ve `errorCode` → Türkçe kullanıcı mesajı eşleyici + birim testleri.
 * [x] **1.5 HTTP İstemcisi, Single-Flight JWT Refresh & `Idempotency-Key` Altyapısı:** Merkezi `apiClient` (`ControllerResponse` unwrap, `Authorization: Bearer` enjeksiyonu, eşzamanlı 401'leri tek refresh çağrısında birleştirme, fail-secure logout, `Idempotency-Key` üretici) ve kapsamlı MSW testleri.
-* [ ] **1.6 Global Providers & Uygulama Kabuğu (App Shell):** `QueryClientProvider` (TanStack Query), `AuthProvider`, `ToastProvider`, responsive `Navbar` / `Footer` ve `ErrorBoundary` kurulumu + render testleri.
+* [x] **1.6 Global Providers & Uygulama Kabuğu (App Shell):** `QueryClientProvider` (TanStack Query), `AuthProvider`, `ToastProvider`, responsive `Navbar` / `Footer` ve `ErrorBoundary` kurulumu + render testleri.
 
 ### 🎯 AŞAMA 2: Kimlik Doğrulama, RBAC & 2FA Hesap Güvenliği
 * [ ] **2.1 Auth Store & Oturum Yönetimi:** Bellek/session yönetimi, `/api/v1/auth/me` oturum hidrasyonu, rol yardımcıları (`USER`, `ORGANIZER`, `ADMIN`) ve `RoleGuard` bileşeni + testleri.
