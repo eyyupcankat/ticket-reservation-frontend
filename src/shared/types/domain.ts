@@ -82,7 +82,8 @@ export interface VenueResponseDto {
 }
 
 export interface VenueSeatMapResponseDto {
-  id: string;
+  /** Backend JSON yanıtında MongoDB _id dışarı verilmez (opsiyonel) */
+  id?: string;
   venueId: string;
   /** MongoDB'den gelen ham kroki JSON'ı; render öncesi Zod şemasıyla doğrulanır */
   layoutJson: string;

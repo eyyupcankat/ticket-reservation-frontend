@@ -128,8 +128,12 @@ export interface VenueResponseDto {
   updatedAt: string;
 }
 
+export interface VenueSeatMapRequestDto {
+  layoutJson: string; // @NotBlank; Zod ile doğrulanmış kroki JSON string'i
+}
+
 export interface VenueSeatMapResponseDto {
-  id: string;
+  id?: string;        // Backend JSON yanıtında MongoDB _id döndürülmez (opsiyonel)
   venueId: string;
   layoutJson: string; // Zod ile parse edilip doğrulanır
 }
@@ -207,12 +211,40 @@ export interface EventReportResponseDto {
 export interface SeatResponseDto {
   id: string;
   eventId: string;
-  seatCode: string;          // Örn: "KUZEY-101-A-14"
+  seatCode: string;          // Örn: "KUZEY-101-A-14" (DB VARCHAR(50))
   price: number;             // BigDecimal -> JSON number
   status: SeatStatus;
   version: number;           // Optimistic Locking versiyonu
   lockedBy: string | null;   // Kilitleyen kullanıcı UUID
   lockExpiresAt: string | null; // ISO-8601 Instant (10 dk geri sayım kaynağı)
+}
+
+export interface SeatRowSpecDto {
+  rowLabel?: string; // Opsiyonel; boşsa 1->A, 26->Z, 27->AA... otomatik üretilir
+  seatCount: number; // @Min(1)
+  price?: number;    // Opsiyonel satır fiyat geçersiz kılma (>= 0)
+}
+
+export interface SeatSectionSpecDto {
+  sectionCode: string;        // @NotBlank (ör: "KUZEY-101")
+  rows?: SeatRowSpecDto[];    // Doluysa rowCount/seatsPerRow yerine kullanılır
+  rowCount?: number;          // @Min(0); 0 veya null ise sırasız Genel Giriş ({sectionCode}-{s})
+  seatsPerRow?: number;       // @Min(1) (rows yoksa zorunlu)
+  price: number;              // @NotNull @DecimalMin("0.0")
+}
+
+export interface SeatBulkCreateRequestDto {
+  eventId: string;
+  totalSeats?: number;             // Düz mod (@Min(1), @Max(100000))
+  basePrice?: number;              // Düz mod (> 0)
+  seatCodePrefix?: string;         // Düz mod varsayılan: "SEAT"
+  sections?: SeatSectionSpecDto[]; // Yapısal blok/sıra modu
+}
+
+export interface SeatBulkCreateResponseDto {
+  eventId: string;
+  generatedCount: number;
+  message: string;
 }
 
 export interface TicketResponseDto {
@@ -272,9 +304,9 @@ export interface TicketResponseDto {
 | `POST /api/v1/venues` | `ORGANIZER`, `ADMIN` | `[Hazır]` | Yeni stadyum oluştur (`201`) |
 | `PUT /api/v1/venues/{id}` | Venue Owner | `[Hazır]` | Stadyum güncelle |
 | `DELETE /api/v1/venues/{id}` | `ADMIN` veya Owner | `[Hazır]` | Soft-delete (`204`) |
-| `GET /api/v1/venues/{id}/seat-map` | Public | `[Hazır]` | MongoDB tam kroki JSON'ı |
-| `PUT /api/v1/venues/{id}/seat-map` | `ADMIN` veya Owner | `[Hazır]` | `{ layoutJson }` Upsert (Stadium Builder kaydı) |
-| `DELETE /api/v1/venues/{id}/seat-map` | `ADMIN` veya Owner | `[Hazır]` | Kroki silme (`204`) |
+| `GET /api/v1/venues/{id}/seat-map` | Public | `[Hazır]` | MongoDB tam kroki JSON'ı (`404`: `6000` mekan yok, `6001` kroki yok) |
+| `PUT /api/v1/venues/{id}/seat-map` | `ADMIN` veya Owner | `[Hazır]` | `{ layoutJson }` Upsert → **`200 OK`** (oluşturma ve güncelleme) |
+| `DELETE /api/v1/venues/{id}/seat-map` | `ADMIN` veya Owner | `[Hazır]` | Kroki silme (`204 No Content`) |
 
 ### D. Events & Reports (`/api/v1/events`)
 | Metot & Yol | Yetki | Durum | Açıklama |
@@ -292,8 +324,8 @@ export interface TicketResponseDto {
 ### E. Seats & Hold Lock (`/api/v1/seats`)
 | Metot & Yol | Yetki | Durum | Açıklama |
 | :--- | :--- | :--- | :--- |
-| `POST /api/v1/seats/bulk` | `ADMIN` veya Organizer | `[Hazır]` | Toplu koltuk üretimi (`JdbcTemplate.batchUpdate`, maks 100.000) |
-| `GET /api/v1/seats` | Public | `[Hazır]` | `?eventId=...&status=...&page=0&size=20` |
+| `POST /api/v1/seats/bulk` | `ADMIN` veya Organizer | `[Hazır]` | Toplu koltuk üretimi (`201 Created`; `409` `4006` zaten üretilmiş; `400` `4007` mekan kapasitesi aşımı) |
+| `GET /api/v1/seats` | Public | `[Hazır]` | `?eventId=...&status=...&page=0&size=20` (varsayılan `size=20`, maks `size=2000`; `block` filtresi henüz yok) |
 | `GET /api/v1/seats/{id}` | Public | `[Hazır]` | Tekil koltuk detayı |
 | `GET /api/v1/seats/available-count` | Public | `[Hazır]` | `?eventId=...` kalan müsait koltuk sayısı |
 | `PATCH /api/v1/seats/{id}/status` | `ADMIN` veya Organizer | `[Hazır]` | `{ targetStatus: 'BLOCKED' | 'AVAILABLE' }` |
@@ -319,9 +351,9 @@ export interface TicketResponseDto {
 
 ---
 
-## 6. GraphQL Sözleşmesi (`/graphql` — `[Backend 6.9 Planlı]`)
+## 6. GraphQL Sözleşmesi (`/graphql` — `[Backend 6.9 Planlı — Henüz Aktif Değil]`)
 
-50.000 koltuklu stadyumlarda over-fetching'i önlemek için blok seçildiğinde yalnızca ilgili bloğun krokisi ve koltukları çekilir:
+Backend 6.9 henüz implemente edilmediği için frontend **DIP (`StadiumMapDataSource`)** üzerinden `NEXT_PUBLIC_ENABLE_GRAPHQL=false` (varsayılan: canlı REST `/api/v1/venues/{id}/seat-map` + `/api/v1/seats`) ile çalışır; Backend 6.9 yayınlandığında bayrak `true` yapılarak `/graphql` hattına geçilir. 50.000 koltuklu stadyumlarda over-fetching'i önlemek için blok seçildiğinde yalnızca ilgili bloğun krokisi ve koltukları çekilir:
 
 ```graphql
 type Query {
