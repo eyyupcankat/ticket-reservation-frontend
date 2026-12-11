@@ -3,7 +3,7 @@ import type { ApiError } from "@/shared/types";
 export interface ApiClientErrorOptions {
   status: number;
   errorCode: string;
-  rawMessage: string | Record<string, string>;
+  rawMessage: string | Record<string, string | string[]>;
   path: string;
   timestamp?: string;
   fieldErrors?: Record<string, string>;
@@ -11,15 +11,56 @@ export interface ApiClientErrorOptions {
 }
 
 /**
- * Bir değerin alan bazlı validasyon hata haritası (`Record<string, string>`) olup olmadığını
- * `any` kullanmadan runtime'da daraltır.
+ * Bir değerin alan bazlı validasyon hata haritası (`Record<string, string | string[]>`)
+ * olup olmadığını `any` kullanmadan runtime'da daraltır.
+ *
+ * Spring Boot `GlobalExceptionHandler.handleValidationException` `Map<String, List<String>>`
+ * döndürdüğü için hem tekil `string` hem de `string[]` değerleri kabul edilir.
  */
-function isStringRecord(value: unknown): value is Record<string, string> {
+function isFieldErrorRecord(
+  value: unknown,
+): value is Record<string, string | string[]> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
   }
 
-  return Object.values(value).every((entry) => typeof entry === "string");
+  return Object.values(value).every(
+    (entry) =>
+      typeof entry === "string" ||
+      (Array.isArray(entry) &&
+        entry.length > 0 &&
+        entry.every((item) => typeof item === "string")),
+  );
+}
+
+/**
+ * Spring Boot'tan gelen `Record<string, string | string[]>` alan hatalarını
+ * form `setError` ile doğrudan tüketilebilecek düz `Record<string, string>` yapısına indirger.
+ */
+function normalizeFieldErrors(
+  record: Record<string, string | string[]>,
+): Record<string, string> {
+  const normalized: Record<string, string> = {};
+
+  for (const [field, value] of Object.entries(record)) {
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (trimmed) {
+        normalized[field] = trimmed;
+      }
+      continue;
+    }
+
+    const joined = value
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0)
+      .join(" ");
+    if (joined) {
+      normalized[field] = joined;
+    }
+  }
+
+  return normalized;
 }
 
 /**
@@ -36,7 +77,8 @@ export function isApiErrorPayload(value: unknown): value is ApiError {
 
   const candidate = value as Record<string, unknown>;
   const hasValidMessage =
-    typeof candidate.message === "string" || isStringRecord(candidate.message);
+    typeof candidate.message === "string" ||
+    isFieldErrorRecord(candidate.message);
 
   return (
     typeof candidate.status === "number" &&
@@ -59,7 +101,7 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly errorCode: string;
   readonly fieldErrors?: Record<string, string>;
-  readonly rawMessage: string | Record<string, string>;
+  readonly rawMessage: string | Record<string, string | string[]>;
   readonly path: string;
   readonly timestamp?: string;
 
@@ -87,8 +129,8 @@ export class ApiClientError extends Error {
    * `message` alan bazlı map ise (400 Jakarta Bean Validation) otomatik olarak `fieldErrors` alanına ayırır.
    */
   static fromApiError(payload: ApiError): ApiClientError {
-    const fieldErrors = isStringRecord(payload.message)
-      ? payload.message
+    const fieldErrors = isFieldErrorRecord(payload.message)
+      ? normalizeFieldErrors(payload.message)
       : undefined;
 
     return new ApiClientError({
@@ -171,6 +213,22 @@ const ERROR_CODE_MESSAGES: Readonly<Record<string, string>> = {
   OTP_SEND_FAILED:
     "Doğrulama kodu oluşturulamadı veya gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
   FORBIDDEN: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
+  ACCESS_DENIED: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
+  "1005": "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
+  "1011": "Hesabınız güvenlik nedeniyle geçici olarak askıya alınmıştır.",
+  TOO_MANY_REQUESTS:
+    "Çok fazla istek gönderdiniz. Lütfen kısa bir süre bekleyip tekrar deneyin.",
+  "1012":
+    "Çok fazla istek gönderdiniz. Lütfen kısa bir süre bekleyip tekrar deneyin.",
+  EVENT_NOT_FOUND: "Aradığınız karşılaşma bulunamadı.",
+  "3000": "Aradığınız karşılaşma bulunamadı.",
+  EVENT_ALREADY_REPORTED:
+    "Bu karşılaşma için daha önce bildirimde bulundunuz.",
+  DUPLICATE_EVENT_REPORT:
+    "Bu karşılaşma için daha önce bildirimde bulundunuz.",
+  "8000": "Bu karşılaşma için daha önce bildirimde bulundunuz.",
+  REPORT_NOT_FOUND: "Aradığınız şikayet kaydı bulunamadı.",
+  "8001": "Aradığınız şikayet kaydı bulunamadı.",
   NETWORK_ERROR:
     "Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.",
 };

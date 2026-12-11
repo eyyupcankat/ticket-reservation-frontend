@@ -33,16 +33,22 @@ export function MatchdayHero({ match }: MatchdayHeroProps) {
   const stadium = findStadiumVisual(match.venueName) ?? STADIUM_CATALOG[0];
   const homeColors = getClubColors(match.homeTeamCode);
   const awayColors = getClubColors(match.awayTeamCode);
-  const occupancyPercent = Math.min(
-    100,
-    Math.max(
-      0,
-      Math.round(
-        ((match.totalCapacity - match.availableSeats) / match.totalCapacity) *
+  const occupancyPercent =
+    match.availableSeats !== null &&
+    match.totalCapacity !== null &&
+    match.totalCapacity > 0
+      ? Math.min(
           100,
-      ),
-    ),
-  );
+          Math.max(
+            0,
+            Math.round(
+              ((match.totalCapacity - match.availableSeats) /
+                match.totalCapacity) *
+                100,
+            ),
+          ),
+        )
+      : null;
 
   return (
     <section
@@ -78,7 +84,9 @@ export function MatchdayHero({ match }: MatchdayHeroProps) {
               {match.isDerby ? "Haftanın Derbisi" : "Öne Çıkan Karşılaşma"}
             </Badge>
             <span className="tabular-data rounded-md border border-white/15 bg-matchday-elevated/85 px-2.5 py-1 text-xs font-medium text-ink-inverse">
-              Trendyol Süper Lig · {match.matchWeek}. Hafta
+              {match.matchWeek !== null
+                ? `${match.league} · ${match.matchWeek}. Hafta`
+                : match.league}
             </span>
           </div>
 
@@ -148,7 +156,9 @@ export function MatchdayHero({ match }: MatchdayHeroProps) {
                   aria-hidden="true"
                 />
                 <span className="tabular-data">
-                  {match.kickoffTime} (Kapı {match.doorsOpenTime})
+                  {match.doorsOpenTime
+                    ? `${match.kickoffTime} (Kapı ${match.doorsOpenTime})`
+                    : match.kickoffTime}
                 </span>
               </span>
             </div>
@@ -186,35 +196,60 @@ export function MatchdayHero({ match }: MatchdayHeroProps) {
             <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-4">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-ink-inverse-muted">
-                  Başlangıç Fiyatı
+                  {match.minPriceTry !== null
+                    ? "Başlangıç Fiyatı"
+                    : "Bilet Fiyatları"}
                 </p>
                 <p className="tabular-data mt-1 text-2xl font-semibold text-ink-inverse">
-                  {formatTryCurrency(match.minPriceTry)}
+                  {match.minPriceTry !== null
+                    ? formatTryCurrency(match.minPriceTry)
+                    : "Koltuk Seçiminde"}
                 </p>
               </div>
-              <Badge variant="available">Satışta</Badge>
+              {match.demandLevel === "sold-out" ? (
+                <Badge variant="sold">Tükendi</Badge>
+              ) : (
+                <Badge variant="available">Satışta</Badge>
+              )}
             </div>
 
             <div className="mt-4 space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ink-inverse-muted">
-                  Tribün Doluluğu (%{occupancyPercent})
-                </span>
-                <span className="tabular-data font-semibold text-ink-inverse">
-                  {formatCountTr(match.availableSeats)} /{" "}
-                  {formatCountTr(match.totalCapacity)}
-                </span>
-              </div>
+              {occupancyPercent !== null &&
+              match.availableSeats !== null &&
+              match.totalCapacity !== null ? (
+                <>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-ink-inverse-muted">
+                      Tribün Doluluğu (%{occupancyPercent})
+                    </span>
+                    <span className="tabular-data font-semibold text-ink-inverse">
+                      {formatCountTr(match.availableSeats)} /{" "}
+                      {formatCountTr(match.totalCapacity)}
+                    </span>
+                  </div>
 
-              <div
-                aria-hidden="true"
-                className="h-1.5 w-full overflow-hidden rounded-full bg-white/15"
-              >
-                <div
-                  className="h-full rounded-full bg-brand"
-                  style={{ width: `${occupancyPercent}%` }}
-                />
-              </div>
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+                  >
+                    <div
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${occupancyPercent}%` }}
+                    />
+                  </div>
+                </>
+              ) : match.availableSeats !== null ? (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ink-inverse-muted">Müsait Koltuk</span>
+                  <span className="tabular-data font-semibold text-ink-inverse">
+                    {formatCountTr(match.availableSeats)} koltuk
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs text-ink-inverse-muted">
+                  Müsaitlik koltuk seçiminde güncellenir.
+                </p>
+              )}
 
               <p className="text-xs text-ink-inverse-muted">
                 Seçilen koltuk ödeme ekranında{" "}

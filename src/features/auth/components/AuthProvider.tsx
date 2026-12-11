@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { httpClient } from "@/shared/api";
 import { useToast } from "@/shared/components/ui";
 import { useAuth } from "../hooks/useAuth";
@@ -10,6 +10,26 @@ import { useAuthStore } from "../store/authStore";
 
 export interface AuthProviderProps {
   children: ReactNode;
+}
+
+/**
+ * Next.js 16 `cacheComponents: true` altında dinamik rotalarda (`/matches/[id]`) `usePathname()`
+ * çalışma zamanı verisi sayılır ve `<Suspense>` dışında çağrıldığında `CLIENT_HOOK_DYNAMIC` hatası verir.
+ * Yalnızca `usePathname()` okuyan bu yaprak bileşen izole bir `<Suspense fallback={null}>` içinde
+ * tutularak `{children}` ağacının askıya alınması (suspend) engellenir.
+ */
+function AuthPathnameObserver({
+  onPathnameChange,
+}: {
+  onPathnameChange: (pathname: string) => void;
+}) {
+  const pathname = usePathname() ?? "/";
+
+  useEffect(() => {
+    onPathnameChange(pathname);
+  }, [onPathnameChange, pathname]);
+
+  return null;
 }
 
 /**
@@ -29,23 +49,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const router = useRouter();
-  const pathname = usePathname() ?? "/";
 
   const hasSessionToken = useAuthStore((state) => state.hasSessionToken);
 
   // Kök seviyede oturum hidrasyonunu başlat (token yoksa network isteği atmaz)
   useAuth();
 
-  const pathnameRef = useRef(pathname);
+  const pathnameRef = useRef<string | null>(null);
   const hasHandledFailureRef = useRef(false);
 
-  useEffect(() => {
-    if (pathnameRef.current !== pathname) {
+  const handlePathnameChange = useCallback((nextPathname: string) => {
+    if (pathnameRef.current !== null && pathnameRef.current !== nextPathname) {
       // Kasıtlı çıkış sonrası yeni rotaya geçildiğinde yönlendirme bastırma kilidini sıfırla
       useAuthStore.getState().resetAuthRedirectSuppression();
-      pathnameRef.current = pathname;
     }
-  }, [pathname]);
+    pathnameRef.current = nextPathname;
+  }, []);
 
   useEffect(() => {
     // Yeni bir oturum açıldığında fail-secure tekil yönlendirme kilidini sıfırla
@@ -82,5 +101,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, [queryClient, router, showToast]);
 
-  return <>{children}</>;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <AuthPathnameObserver onPathnameChange={handlePathnameChange} />
+      </Suspense>
+      {children}
+    </>
+  );
 }

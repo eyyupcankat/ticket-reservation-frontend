@@ -37,11 +37,12 @@ export type ReportReason =
   | "FAKE_EVENT"
   | "VENUE_MISMATCH"
   | "ORGANIZER_FRAUD"
-  | "INAPPROPRIATE_CONTENT";
+  | "INAPPROPRIATE_CONTENT"
+  | "OTHER";
 
 export type ReportStatus =
   | "PENDING"
-  | "AUTO_RESOLVED"
+  | "AUTO_SUSPENDED"
   | "DISMISSED"
   | "ACTIONED";
 

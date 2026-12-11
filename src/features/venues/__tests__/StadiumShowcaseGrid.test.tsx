@@ -1,11 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { STADIUM_CATALOG } from "@/shared/lib/stadiumCatalog";
-import { StadiumShowcaseGrid } from "../index";
+import {
+  mapCatalogToShowcaseStadium,
+  mapVenueToShowcaseStadium,
+  StadiumShowcaseGrid,
+} from "../index";
 
 describe("StadiumShowcaseGrid", () => {
   it("4 gerçek Süper Lig stadyumunu fotoğraf alt metni, kapasite ve Wikimedia Commons atfıyla render eder", () => {
-    render(<StadiumShowcaseGrid stadiums={STADIUM_CATALOG} />);
+    render(
+      <StadiumShowcaseGrid
+        stadiums={STADIUM_CATALOG.map(mapCatalogToShowcaseStadium)}
+      />,
+    );
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Süper Lig Stadyumları" }),
@@ -51,6 +59,32 @@ describe("StadiumShowcaseGrid", () => {
     ).toHaveAttribute(
       "href",
       "https://commons.wikimedia.org/wiki/File:Vodafone_Park.jpg",
+    );
+  });
+
+  it("katalogda eşleşmeyen özel stadyumu sahte fotoğraf koymadan tipografik editorial kart ve /matches?venueName bağlantısıyla render eder", () => {
+    const customStadium = mapVenueToShowcaseStadium({
+      id: "99999999-9999-4999-8999-999999999999",
+      name: "Anadolu Şehir Stadyumu",
+      city: "Eskişehir",
+      address: "Sazova Spor Kompleksi, Eskişehir",
+      capacity: null,
+      createdAt: "2026-12-01T10:00:00",
+      updatedAt: "2026-12-01T10:00:00",
+    });
+
+    render(<StadiumShowcaseGrid stadiums={[customStadium]} />);
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Anadolu Şehir Stadyumu" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByText("Kapasite belirtilmedi")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Maçları Gör" }),
+    ).toHaveAttribute(
+      "href",
+      `/matches?venueName=${encodeURIComponent("Anadolu Şehir Stadyumu")}`,
     );
   });
 });

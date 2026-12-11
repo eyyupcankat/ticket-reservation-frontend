@@ -17,8 +17,8 @@ ticket-reservation-frontend/
 │   └── tasks/
 │       ├── stage-01-foundation-and-api-core.md
 │       ├── stage-01b-design-system-and-visual-identity.md
-│       ├── stage-02-auth-and-security.md           (Sırası gelince oluşturulacak)
-│       ├── stage-03-matches-and-venues.md          (Sırası gelince oluşturulacak)
+│       ├── stage-02-auth-and-security.md
+│       ├── stage-03-matches-and-venues.md
 │       ├── stage-04-stadium-map-and-builder.md     (Sırası gelince oluşturulacak)
 │       ├── stage-05-checkout-and-tickets.md        (Sırası gelince oluşturulacak)
 │       ├── stage-06-organizer-and-admin.md         (Sırası gelince oluşturulacak)
@@ -115,10 +115,10 @@ ticket-reservation-frontend/
 * [x] **2.5 Profil Yönetimi (`PUT /api/v1/users/{id}`):** İsim/telefon güncelleme, hesap askı (`isSuspended`) ve onay (`isVerified`) rozetlerinin gösterimi + testleri.
 
 ### 🎯 AŞAMA 3: Süper Lig Maç Keşfi, Stadyumlar & Topluluk Güvenliği
-* [ ] **3.1 Ana Sayfa (Süper Lig Vitrin) & Haftanın Maçları:** Hero alanı, yaklaşan derbi/haftanın maçları kartları, `eventDetails.extraAttributes` (`homeTeam`, `awayTeam`, `matchWeek`, `league`) ayrıştırıcısı ve testleri.
-* [ ] **3.2 Dinamik Maç Filtreleme & Sayfalama (`GET /api/v1/events`):** Takım/maç adı, stadyum, tarih aralığı, onaylı etkinlik filtresi, URL query-string senkronizasyonu (`?name=...&page=0`) ve `PageResponse` sayfalama bileşeni + testleri.
-* [ ] **3.3 Maç Detay & Stadyum Bilgi Sayfası (`/matches/[id]`):** Maç takvimi, stadyum adresi/kapasitesi, kalan müsait koltuk sayısı (`GET /api/v1/seats/available-count`), kapı açılış saati ve kurallar (`guidelines`) gösterimi + testleri.
-* [ ] **3.4 Topluluk Şikayet / Fraud Bildirimi (`POST /api/v1/events/{id}/reports`):** Doğrulanmış biletli kullanıcılar için şikayet modal'ı (`FAKE_EVENT`, `VENUE_MISMATCH`, `ORGANIZER_FRAUD`, `INAPPROPRIATE_CONTENT`), mükerrer şikayet (`409`) ve `SUSPENDED` uyarı bandı + testleri.
+* [x] **3.1 Ana Sayfa (Süper Lig Vitrin) & Haftanın Maçları:** Hero alanı, yaklaşan derbi/haftanın maçları kartları, `eventDetails.extraAttributes` (`homeTeam`, `awayTeam`, `matchWeek`, `league`) ayrıştırıcısı ve testleri.
+* [x] **3.2 Dinamik Maç Filtreleme & Sayfalama (`GET /api/v1/events`):** Takım/maç adı, stadyum, tarih aralığı, onaylı etkinlik filtresi, URL query-string senkronizasyonu (`?name=...&page=0`) ve `PageResponse` sayfalama bileşeni + testleri.
+* [x] **3.3 Maç Detay & Stadyum Bilgi Sayfası (`/matches/[id]`):** Maç takvimi, stadyum adresi/kapasitesi, kalan müsait koltuk sayısı (`GET /api/v1/seats/available-count`), kapı açılış saati ve kurallar (`guidelines`) gösterimi + testleri.
+* [x] **3.4 Topluluk Şikayet / Fraud Bildirimi (`POST /api/v1/events/{id}/reports`):** Doğrulanmış biletli kullanıcılar için şikayet modal'ı (`FAKE_EVENT`, `VENUE_MISMATCH`, `ORGANIZER_FRAUD`, `INAPPROPRIATE_CONTENT`), mükerrer şikayet (`409`) ve `SUSPENDED` uyarı bandı + testleri.
 
 ### 🎯 AŞAMA 4: İnteraktif Stadyum Haritası, GraphQL & Stadium Builder
 * [ ] **4.1 Stadyum Şeması (Zod), `seatCode` Parser & Geometri Motoru:** MongoDB `layoutJson` için katı Zod şeması (`sections -> blocks -> rows -> seats`), `{sectionCode}-{rowLabel}-{seatNo}` üretim/ayrıştırma yardımcıları ve `POST /api/v1/seats/bulk` dönüştürücüsü + birim testleri.

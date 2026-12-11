@@ -4,3 +4,4 @@ export {
   type UseCooldownOptions,
   type UseCooldownResult,
 } from "./useCooldown";
+export { useDebounce } from "./useDebounce";
