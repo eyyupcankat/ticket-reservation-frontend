@@ -121,7 +121,7 @@ ticket-reservation-frontend/
 * [x] **3.4 Topluluk Şikayet / Fraud Bildirimi (`POST /api/v1/events/{id}/reports`):** Doğrulanmış biletli kullanıcılar için şikayet modal'ı (`FAKE_EVENT`, `VENUE_MISMATCH`, `ORGANIZER_FRAUD`, `INAPPROPRIATE_CONTENT`), mükerrer şikayet (`409`) ve `SUSPENDED` uyarı bandı + testleri.
 
 ### 🎯 AŞAMA 4: İnteraktif Stadyum Haritası, GraphQL & Stadium Builder
-* [ ] **4.1 Stadyum Şeması (Zod), `seatCode` Parser & Geometri Motoru:** MongoDB `layoutJson` için katı Zod şeması (`sections -> blocks -> rows -> seats`), `{sectionCode}-{rowLabel}-{seatNo}` üretim/ayrıştırma yardımcıları ve `POST /api/v1/seats/bulk` dönüştürücüsü + birim testleri.
+* [x] **4.1 Stadyum Şeması (Zod), `seatCode` Parser & Geometri Motoru:** MongoDB `layoutJson` için katı Zod şeması (`sections -> blocks -> rows -> seats`), `{sectionCode}-{rowLabel}-{seatNo}` üretim/ayrıştırma yardımcıları ve `POST /api/v1/seats/bulk` dönüştürücüsü + birim testleri.
 * [ ] **4.2 GraphQL İstemcisi & Blok Bazlı Sorgu Hook'ları (Backend 6.9 Sözleşmesi):** `/graphql` istemcisi, `venueSeatMap(venueId, block)` ve sayfalanmış `eventSeats(eventId, block, status, page, size)` sorguları, GraphQL error extension (`FORBIDDEN`/`NOT_FOUND`) yönetimi + MSW GraphQL testleri.
 * [ ] **4.3 Zoom 1 — İnteraktif Stadyum & Tribün Haritası (SVG):** Kuzey/Güney/Doğu/Batı tribünleri ve blok poligonlarının çizimi, blok hover önizlemesi (fiyat aralığı & müsaitlik), klavye erişilebilirliği + testleri.
 * [ ] **4.4 Zoom 2 — Blok İçi Koltuk Seçim Motoru (`react-konva` Canvas):** `dynamic(..., { ssr: false })` izolasyonu, zoom/pan, 500-1.500 koltuğun `AVAILABLE`/`LOCKED`/`SOLD`/`BLOCKED` durumlarıyla (renk + desen/ikon) çizimi, periyodik tazeleme ve seçim özeti paneli + testleri.

@@ -27,17 +27,17 @@ Bu aşamada taraftarların Trendyol Süper Lig maçları için **50.000+ koltukl
 ## 2. Alt Görevler (Sub-tasks)
 
 ### Görev 4.1: Branch Kurulumu, Paketler, `stadiumLayoutSchema` (Zod) & `seatCode` Geometri Motoru
-- [ ] 1. **Branch & Canvas Altyapısı:**
+- [x] 1. **Branch & Canvas Altyapısı:**
   - Güncel `main` dalı üzerinden `feat/stage-04-stadium-map-builder` dalının açılması.
   - `konva` ve `react-konva` paketlerinin kurulması (Next.js App Router + React 19 ile uyumlu sürüm ve `typecheck` doğrulaması).
-- [ ] 2. **Zod Şemaları & Legacy Adaptörü (`src/features/stadium-map/schemas/stadiumLayoutSchemas.ts`):**
+- [x] 2. **Zod Şemaları & Legacy Adaptörü (`src/features/stadium-map/schemas/stadiumLayoutSchemas.ts`):**
   - `stadiumLayoutSchema` (v1 geometri şeması): `version: z.literal(1)`, `venueName`, `viewBox` (`width`, `height`), `pitch` koordinatları, `stands` (`KUZEY` | `GUNEY` | `DOGU` | `BATI` | `VIP` | `MISAFIR`) ve `blocks` (`sectionCode`, `displayName`, `stand`, `polygon` noktaları `[x, y][]`, `defaultPrice`, `rows`: `{ rowLabel, seatCount, priceOverride? }[]`, opsiyonel `isGeneralAdmission`).
   - `legacyVenueLayoutSchema` + `parseVenueLayoutJson(rawJson)` ayrıştırıcısı: `DataInitializer` biçimini (`{ venueName, sections: [{ name, rows, seatsPerRow }] }`) deterministik ızgara koordinatlarına dönüştürerek bozuk/eski JSON'larda sıfır çökme sağlar.
-- [ ] 3. **Deterministik `seatCode` & Toplu Koltuk Dönüştürücüsü (`src/features/stadium-map/lib/`):**
+- [x] 3. **Deterministik `seatCode` & Toplu Koltuk Dönüştürücüsü (`src/features/stadium-map/lib/`):**
   - `seatCodeParser.ts`: `indexToRowLabel(1 -> "A", 26 -> "Z", 27 -> "AA")`, `buildSeatCode(sectionCode, rowLabel, seatNumber)`, `parseSeatCode(seatCode)` (sağdan sola ayrıştırma: `"KUZEY-101-A-14"` → `{ sectionCode: "KUZEY-101", rowLabel: "A", seatNumber: 14 }`), ve PostgreSQL `VARCHAR(50)` uzunluk doğrulayıcısı (`isValidSeatCodeLength`).
   - `layoutGeometry.ts`: Blok içi koltuk `(x, y)` koordinat üretici, blok bazlı toplam koltuk/fiyat aralığı hesaplayıcı ve `layoutToBulkSeatsRequest(eventId, layout)` (`POST /api/v1/seats/bulk` `SeatBulkCreateRequestDto` dönüştürücüsü).
   - `stadiumTemplates.ts`: Süper Lig hazır stadyum şablonları (Klasik 4 Tribünlü Süper Lig Stadyumu, Kompakt Arena vb.).
-- [ ] 4. **TDD Doğrulama (`Vitest`):**
+- [x] 4. **TDD Doğrulama (`Vitest`):**
   - `seatCodeParser.test.ts`, `stadiumLayoutSchemas.test.ts`, `layoutGeometry.test.ts` (`<= 50` karakter sınırı, sağdan sola tireli blok kodu, legacy `DataInitializer` uyumu ve `bulk` DTO dönüşümü).
 
 ---
