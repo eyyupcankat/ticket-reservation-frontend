@@ -248,7 +248,7 @@ export interface TicketResponseDto {
 ### C. Venues & Stadium Maps (`/api/v1/venues`)
 | Metot & Yol | Yetki | Durum | Açıklama |
 | :--- | :--- | :--- | :--- |
-| `GET /api/v1/venues` | Public | `[Hazır]` | `?name=...&city=...&page=0&size=10` |
+| `GET /api/v1/venues` | Public | `[Hazır]` | `?name=...` (case-insensitive `LIKE`), `?city=...` (case-insensitive exact match), `?page=0&size=10&sort=name,asc\|capacity,desc` |
 | `GET /api/v1/venues/{id}` | Public | `[Hazır]` | Stadyum detayı (Redis 10 dk cache) |
 | `POST /api/v1/venues` | `ORGANIZER`, `ADMIN` | `[Hazır]` | Yeni stadyum oluştur (`201`) |
 | `PUT /api/v1/venues/{id}` | Venue Owner | `[Hazır]` | Stadyum güncelle |

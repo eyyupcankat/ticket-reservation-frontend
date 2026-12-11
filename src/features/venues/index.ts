@@ -13,6 +13,7 @@ export {
   StadiumShowcaseGrid,
   type StadiumShowcaseGridProps,
 } from "./components/StadiumShowcaseGrid";
+export { VenuesCatalogView } from "./components/VenuesCatalogView";
 export {
   useVenueDetailQuery,
   useVenuesQuery,
@@ -23,6 +24,18 @@ export {
   mapCatalogToShowcaseStadium,
   mapVenueToShowcaseStadium,
 } from "./lib/venueMapper";
+export {
+  buildVenueCatalogQueryString,
+  DEFAULT_VENUE_SORT,
+  extractDistinctVenueCities,
+  hasActiveVenueFilters,
+  parseVenueCatalogParams,
+  toVenueFilterParams,
+  VENUE_CATALOG_PAGE_SIZE,
+  venueCatalogSortSchema,
+  type VenueCatalogFilters,
+  type VenueCatalogSort,
+} from "./schemas/venueFilterSchemas";
 export type {
   ShowcaseStadiumItem,
   VenueFilterParams,

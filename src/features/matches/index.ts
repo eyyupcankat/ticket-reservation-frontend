@@ -16,6 +16,10 @@ export {
   type FixtureRowListProps,
 } from "./components/FixtureRowList";
 export { HomeShowcaseView } from "./components/HomeShowcaseView";
+export {
+  MatchDetailView,
+  type MatchDetailViewProps,
+} from "./components/MatchDetailView";
 export { MatchesCatalogView } from "./components/MatchesCatalogView";
 export {
   MatchdayHero,
@@ -60,6 +64,8 @@ export {
   deriveTeamCode,
   eventMetadataSchema,
   isDerbyMatch,
+  isValidMatchId,
+  matchIdSchema,
   parseAvailableSeatCount,
   parseMatchAttributes,
   splitEventNameIntoTeams,

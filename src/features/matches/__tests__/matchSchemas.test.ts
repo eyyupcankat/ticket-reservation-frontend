@@ -3,6 +3,8 @@ import type { EventResponseDto } from "@/shared/types";
 import {
   deriveTeamCode,
   isDerbyMatch,
+  isValidMatchId,
+  matchIdSchema,
   parseAvailableSeatCount,
   parseMatchAttributes,
   splitEventNameIntoTeams,
@@ -129,5 +131,19 @@ describe("matchSchemas (Zod v4 & Fallback Ayrıştırıcısı)", () => {
     expect(() => parseAvailableSeatCount(-1)).toThrow();
     expect(() => parseAvailableSeatCount({})).toThrow();
     expect(() => parseAvailableSeatCount("1840")).toThrow();
+  });
+
+  it("matchIdSchema ve isValidMatchId geçerli UUID'leri kabul eder, geçersiz dizgeleri reddeder", () => {
+    expect(isValidMatchId("11111111-1111-4111-8111-111111111111")).toBe(true);
+    expect(isValidMatchId("  AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE  ")).toBe(
+      true,
+    );
+    expect(
+      matchIdSchema.parse("  11111111-1111-4111-8111-111111111111  "),
+    ).toBe("11111111-1111-4111-8111-111111111111");
+
+    expect(isValidMatchId("")).toBe(false);
+    expect(isValidMatchId("gecersiz-id")).toBe(false);
+    expect(isValidMatchId("12345")).toBe(false);
   });
 });

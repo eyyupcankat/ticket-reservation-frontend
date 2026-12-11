@@ -69,6 +69,6 @@ export function mapCatalogToShowcaseStadium(
     capacity: item.capacity,
     clubCode: item.clubCode,
     visual: item,
-    href: `/venues?q=${encodeURIComponent(item.venueName)}`,
+    href: `/venues?name=${encodeURIComponent(item.venueName)}`,
   };
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData as keepPreviousQueryData,
+  useQuery,
+} from "@tanstack/react-query";
 import type { ApiClientError } from "@/shared/api";
 import type { NormalizedPageResponse, VenueResponseDto } from "@/shared/types";
 import { venuesApi } from "../api/venuesApi";
@@ -21,8 +24,10 @@ export const venuesQueryKeys = {
 };
 
 export interface UseVenueQueryOptions {
-  /** `false` ise sorgu otomatik tetiklenmez (örn. `venueId` henüz yoksa) */
+  /** `false` ise sorgu otomatik çalıştırılmaz (örn. `venueId` henüz yoksa) */
   enabled?: boolean;
+  /** Sayfa/filtre geçişlerinde önceki liste verisini ekranda tutarak sıçramayı önler */
+  keepPreviousData?: boolean;
 }
 
 /**
@@ -39,6 +44,9 @@ export function useVenuesQuery(
     queryKey: venuesQueryKeys.list(params),
     queryFn: ({ signal }) => venuesApi.getVenues(params, signal),
     enabled: options.enabled ?? true,
+    placeholderData: options.keepPreviousData
+      ? keepPreviousQueryData
+      : undefined,
     staleTime: 60_000,
   });
 }

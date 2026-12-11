@@ -5,6 +5,25 @@ import type { ParsedMatchAttributes } from "../types/matchTypes";
 
 const DEFAULT_LEAGUE_NAME = "Trendyol Süper Lig";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Spring Boot `@PathVariable UUID eventId` sözleşmesine uygun maç kimliği doğrulama şeması.
+ * Geçersiz UUID dizgelerinde sunucuya gereksiz 400 isteği atmadan fail-fast kontrol sağlar.
+ */
+export const matchIdSchema = z
+  .string()
+  .trim()
+  .regex(UUID_REGEX, "Geçersiz maç kimliği.");
+
+/**
+ * Dinamik `/matches/[id]` rotasında gelen `id` parametresinin geçerli bir UUID olup olmadığını döner.
+ */
+export function isValidMatchId(id: string): boolean {
+  return matchIdSchema.safeParse(id).success;
+}
+
 /**
  * Büyük Dörtlü kulüp kodları — `extraAttributes.isDerby` açıkça verilmediğinde
  * iki büyük kulübün karşılaşmasını derbi/haftanın maçı olarak öne çıkarmak için kullanılır.

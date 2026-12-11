@@ -60,16 +60,16 @@ Bu aşamanın sonunda taraftarlar ana sayfada canlı Süper Lig maçlarını gö
 ---
 
 ### Görev 3.3: Maç Detay (`/matches/[id]`) & Stadyum Rehberi (`/venues`) Sayfaları
-- [ ] 1. **Maç Detay Sayfası (`src/app/matches/[id]/page.tsx` & `MatchDetailView`):**
+- [x] 1. **Maç Detay Sayfası (`src/app/matches/[id]/page.tsx` & `MatchDetailView`):**
   - Gerçek stadyum görselli editorial üst başlık (`findStadiumVisual`), kulüp renk şeritleri, hafta/sezon/lig bilgisi, `EventStatus` ve `isVerified` rozetleri.
   - Maç takvimi & kapı bilgisi: başlangıç/bitiş saati (`tabular-data`), `doorsOpenTime`, stadyum adı, adresi ve kapasitesi (`useVenueDetailQuery`).
   - Canlı müsait koltuk sayacı (`useAvailableSeatCountQuery` — `GET /api/v1/seats/available-count?eventId=...`) + doluluk çubuğu.
   - `eventDetails.ageRestriction` ve `eventDetails.guidelines` stadyum giriş kuralları listesi.
   - Aksiyon alanı: `PUBLISHED` maçlar için `/matches/[id]/seats` ("Tribünden Koltuk Seç") CTA bağlantısı; `CANCELLED`/`COMPLETED`/`DRAFT`/`SUSPENDED` durumlarında kilitli buton + açık durum açıklaması; `404 Not Found` durumunda "Maç Bulunamadı" geri dönüş ekranı.
-- [ ] 2. **Stadyum Rehberi Sayfası (`src/app/venues/page.tsx` & `VenuesCatalogView`):**
+- [x] 2. **Stadyum Rehberi Sayfası (`src/app/venues/page.tsx` & `VenuesCatalogView`):**
   - Navbar'daki `/venues` bağlantısını karşılayan canlı stadyum dizini (`GET /api/v1/venues`).
   - Şehir ve stadyum adı filtresi (URL senkronize), sayfalama (`Pagination`), Wikimedia Commons gerçek stadyum fotoğrafları (`findStadiumVisual`), kapasite (`tabular-data`) / adres bilgileri ve `"Bu Stadyumdaki Maçlar"` (`/matches?venueName=...`) yönlendirmesi.
-- [ ] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
+- [x] 3. **TDD Doğrulama (`Vitest + RTL + MSW`):**
   - `MatchDetailView.test.tsx` (`PUBLISHED`, `SUSPENDED`, `CANCELLED`, `404`, kurallar ve canlı koltuk sayacı) ve `VenuesCatalogView.test.tsx`.
 
 ---
