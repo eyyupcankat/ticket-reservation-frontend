@@ -78,9 +78,9 @@ export function normalizePageResponse<T>(
 /**
  * Backend 4xx/5xx hatalarının tek tip sözleşmesi (`ApiError<T>`).
  * - Genel hatalarda `message` düz `string` döner.
- * - Jakarta Bean Validation (`400`) hatalarında `message` alan adı → hata metni map'i döner.
+ * - Jakarta Bean Validation (`400`) hatalarında `message` alan adı → hata metni (`string` veya `string[]`) map'i döner.
  */
-export interface ApiError<T = string | Record<string, string>> {
+export interface ApiError<T = string | Record<string, string | string[]>> {
   status: number;
   errorCode: string;
   message: T;

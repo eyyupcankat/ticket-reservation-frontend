@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { EventResponseDto } from "@/shared/types";
 import {
   deriveTeamCode,
+  eventReportSchema,
   isDerbyMatch,
   isValidMatchId,
   matchIdSchema,
   parseAvailableSeatCount,
   parseMatchAttributes,
+  REPORT_REASON_VALUES,
   splitEventNameIntoTeams,
   superLigMatchAttributesSchema,
 } from "../schemas/matchSchemas";
@@ -145,5 +147,42 @@ describe("matchSchemas (Zod v4 & Fallback Ayrıştırıcısı)", () => {
     expect(isValidMatchId("")).toBe(false);
     expect(isValidMatchId("gecersiz-id")).toBe(false);
     expect(isValidMatchId("12345")).toBe(false);
+  });
+
+  it("eventReportSchema 5 backend bildirim nedenini (OTHER dahil) ve trimli 10-1000 karakter kuralını doğrular", () => {
+    for (const reason of REPORT_REASON_VALUES) {
+      const valid = eventReportSchema.safeParse({
+        reason,
+        description: "  Stadyum ve kulüp duyurusu arasında uyuşmazlık var.  ",
+      });
+      expect(valid.success).toBe(true);
+      if (valid.success) {
+        expect(valid.data.reason).toBe(reason);
+        expect(valid.data.description).toBe(
+          "Stadyum ve kulüp duyurusu arasında uyuşmazlık var.",
+        );
+      }
+    }
+
+    expect(
+      eventReportSchema.safeParse({
+        reason: "INVALID_REASON",
+        description: "Geçerli uzunlukta açıklama metni.",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      eventReportSchema.safeParse({
+        reason: "FAKE_EVENT",
+        description: "   kısa   ",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      eventReportSchema.safeParse({
+        reason: "OTHER",
+        description: "a".repeat(1001),
+      }).success,
+    ).toBe(false);
   });
 });

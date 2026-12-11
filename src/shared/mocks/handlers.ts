@@ -163,4 +163,46 @@ export const handlers = [
   http.get(`${TEST_API_BASE_URL}/api/v1/seats/available-count`, () => {
     return HttpResponse.json(wrapControllerResponse(1840), { status: 200 });
   }),
+
+  http.post(
+    `${TEST_API_BASE_URL}/api/v1/events/:id/reports`,
+    async ({ params, request }) => {
+      const authHeader = request.headers.get("Authorization");
+      if (!authHeader) {
+        return HttpResponse.json(
+          {
+            status: 401,
+            errorCode: "1006",
+            message: "Full authentication is required to access this resource.",
+            path: `/api/v1/events/${String(params.id)}/reports`,
+            timestamp: "2026-12-11T10:00:00",
+          },
+          { status: 401 },
+        );
+      }
+
+      const body = (await request.json()) as {
+        reason?: string;
+        description?: string | null;
+      };
+
+      return HttpResponse.json(
+        wrapControllerResponse(
+          {
+            id: "77777777-7777-4777-8777-777777777777",
+            eventId: String(params.id),
+            reporterId: "44444444-4444-4444-8444-444444444444",
+            reason: body.reason ?? "FAKE_EVENT",
+            description: body.description ?? null,
+            status: "PENDING",
+            verifiedBuyer: true,
+            createdAt: "2026-12-11T10:05:00",
+            updatedAt: "2026-12-11T10:05:00",
+          },
+          201,
+        ),
+        { status: 201 },
+      );
+    },
+  ),
 ];

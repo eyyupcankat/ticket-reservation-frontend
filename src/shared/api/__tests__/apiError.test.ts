@@ -121,6 +121,36 @@ describe("ApiClientError & mapApiErrorToUserMessage", () => {
       status: 500,
       expectedSnippet: "Doğrulama kodu oluşturulamadı",
     },
+    {
+      errorCode: "EVENT_ALREADY_REPORTED",
+      status: 409,
+      expectedSnippet: "daha önce bildirimde bulundunuz",
+    },
+    {
+      errorCode: "8000",
+      status: 409,
+      expectedSnippet: "daha önce bildirimde bulundunuz",
+    },
+    {
+      errorCode: "ACCESS_DENIED",
+      status: 403,
+      expectedSnippet: "yetkiniz bulunmuyor",
+    },
+    {
+      errorCode: "1005",
+      status: 403,
+      expectedSnippet: "yetkiniz bulunmuyor",
+    },
+    {
+      errorCode: "1011",
+      status: 403,
+      expectedSnippet: "askıya alınmıştır",
+    },
+    {
+      errorCode: "1012",
+      status: 429,
+      expectedSnippet: "Çok fazla istek",
+    },
   ];
 
   it.each(knownErrorCases)(
@@ -157,6 +187,30 @@ describe("ApiClientError & mapApiErrorToUserMessage", () => {
     expect(error.fieldErrors).toEqual({
       email: "Geçerli bir e-posta adresi giriniz.",
       password: "Şifre en az 8 karakter olmalıdır.",
+    });
+    expect(mapApiErrorToUserMessage(error)).toBe(
+      "Lütfen formdaki hatalı alanları kontrol edip tekrar deneyin.",
+    );
+  });
+
+  it("Spring Boot MethodArgumentNotValidException Map<String, List<String>> biçimini fieldErrors olarak ayrıştırır", () => {
+    const payload = {
+      status: 400,
+      errorCode: "BAD_REQUEST",
+      message: {
+        reason: ["Report reason is required"],
+        description: ["Description cannot exceed 1000 characters"],
+      },
+      path: "/api/v1/events/11111111-1111-4111-8111-111111111111/reports",
+      timestamp: "2026-12-11T10:00:00",
+    };
+
+    expect(isApiErrorPayload(payload)).toBe(true);
+
+    const error = ApiClientError.fromApiError(payload);
+    expect(error.fieldErrors).toEqual({
+      reason: "Report reason is required",
+      description: "Description cannot exceed 1000 characters",
     });
     expect(mapApiErrorToUserMessage(error)).toBe(
       "Lütfen formdaki hatalı alanları kontrol edip tekrar deneyin.",

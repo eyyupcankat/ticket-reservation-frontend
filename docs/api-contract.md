@@ -38,10 +38,10 @@ export interface PageResponse<T> {
 ### C. Hata Yanıtı (`ApiError<T>`)
 Tüm `4xx` ve `5xx` hataları tek bir standartta döner:
 ```ts
-export interface ApiError<T = string | Record<string, string>> {
+export interface ApiError<T = string | Record<string, string | string[]>> {
   status: number;        // 400, 401, 403, 404, 409, 422, 429, 503 vb.
-  errorCode: string;     // Backend MessageType kodu (örn: SEAT_ALREADY_LOCKED, TICKET_PURCHASE_IN_PROGRESS)
-  message: T;            // Hata açıklaması veya alan bazlı validasyon map'i
+  errorCode: string;     // Backend MessageType kodu (sayısal "8000", "1005" veya sembolik)
+  message: T;            // Hata açıklaması veya Jakarta validasyon map'i (Record<string, string | string[]>)
   path: string;          // İstek URI'si
   timestamp: string;     // ISO-8601 LocalDateTime
   hostName?: string;
@@ -80,8 +80,9 @@ export type ReportReason =
   | 'FAKE_EVENT'
   | 'VENUE_MISMATCH'
   | 'ORGANIZER_FRAUD'
-  | 'INAPPROPRIATE_CONTENT';
-export type ReportStatus = 'PENDING' | 'AUTO_RESOLVED' | 'DISMISSED' | 'ACTIONED';
+  | 'INAPPROPRIATE_CONTENT'
+  | 'OTHER';
+export type ReportStatus = 'PENDING' | 'AUTO_SUSPENDED' | 'DISMISSED' | 'ACTIONED';
 ```
 
 ---
@@ -181,6 +182,24 @@ export interface EventFilterRequestDto {
   isVerified?: boolean;
   includeCancelled?: boolean;
 }
+
+export interface EventReportCreateRequestDto {
+  reason: ReportReason;
+  description?: string; // Backend @Size(max = 1000); frontend formunda zorunlu (min 10 / max 1000)
+}
+
+export interface EventReportResponseDto {
+  id: string;
+  eventId: string;
+  reporterId: string;
+  reason: ReportReason;
+  description: string | null;
+  status: ReportStatus;
+  /** Jackson serileştirmesi: Java `boolean isVerifiedBuyer` -> JSON `"verifiedBuyer"` */
+  verifiedBuyer: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
 ```
 
 ### Seat & Ticket
@@ -267,7 +286,7 @@ export interface TicketResponseDto {
 | `PATCH /api/v1/events/{id}/status` | `ADMIN` veya Organizer | `[Hazır]` | `{ targetStatus, reason? }` (State Pattern) |
 | `PATCH /api/v1/events/{id}/verify` | `ADMIN` | `[Hazır]` | Resmi onay rozeti |
 | `DELETE /api/v1/events/{id}` | `ADMIN` veya Organizer | `[Hazır]` | Soft-delete (`204`) |
-| `POST /api/v1/events/{id}/reports` | `USER`, `ADMIN` | `[Hazır]` | Fraud/şikayet bildirimi (5 doğrulanmış raporda otomatik `SUSPENDED`) |
+| `POST /api/v1/events/{id}/reports` | `USER`, `ADMIN` | `[Hazır]` | `201 Created` → `EventReportResponseDto` (biletsiz kullanıcıda `verifiedBuyer: false`; 5 doğrulanmış raporda otomatik `SUSPENDED` + `@CacheEvict`; `409` `8000`, `403` `1005`/`1011`, `429` `1012` `TIER_2`) |
 | `GET /api/v1/events/{id}/reports` | `ADMIN` veya Organizer | `[Hazır]` | Etkinlik şikayet listesi |
 
 ### E. Seats & Hold Lock (`/api/v1/seats`)

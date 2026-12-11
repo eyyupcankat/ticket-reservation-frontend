@@ -2,7 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/features/auth";
+import { defaultTokenStorage } from "@/shared/api";
+import { ToastProvider } from "@/shared/components/ui";
 import {
   DEFAULT_MOCK_EVENT,
   DEFAULT_MOCK_VENUE,
@@ -12,6 +15,16 @@ import {
 import { server } from "@/shared/mocks/server";
 import type { EventResponseDto } from "@/shared/types";
 import { MatchDetailView } from "../components/MatchDetailView";
+
+const mockPush = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mockPush,
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+}));
 
 const VALID_EVENT_ID = DEFAULT_MOCK_EVENT.id;
 
@@ -55,12 +68,25 @@ function renderMatchDetail(eventId: string) {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MatchDetailView eventId={eventId} />
+      <ToastProvider>
+        <MatchDetailView eventId={eventId} />
+      </ToastProvider>
     </QueryClientProvider>,
   );
 }
 
 describe("MatchDetailView (/matches/[id] Maç Detay & Stadyum Bilgisi)", () => {
+  beforeEach(() => {
+    mockPush.mockReset();
+    defaultTokenStorage.clearTokens();
+    useAuthStore.getState().resetForTests();
+    useAuthStore.getState().hydrateFromStorage();
+  });
+
+  afterEach(() => {
+    defaultTokenStorage.clearTokens();
+    useAuthStore.getState().resetForTests();
+  });
   it("PUBLISHED maçta stadyum detayı, kapı açılışı, kurallar, canlı koltuk sayacı ve aktif /seats CTA'sını gösterir", async () => {
     server.use(
       http.get(`${TEST_API_BASE_URL}/api/v1/events/${VALID_EVENT_ID}`, () => {
@@ -197,6 +223,22 @@ describe("MatchDetailView (/matches/[id] Maç Detay & Stadyum Bilgisi)", () => {
         screen.queryByRole("link", { name: "Tribünden Koltuk Seç" }),
       ).not.toBeInTheDocument();
       expect(availableCountCalled).toBe(false);
+
+      if (status === "SUSPENDED") {
+        expect(
+          screen.queryByRole("button", { name: "Bildirimi kapat" }),
+        ).not.toBeInTheDocument();
+      }
+
+      if (status === "DRAFT") {
+        expect(
+          screen.queryByRole("button", { name: "Etkinliği Bildir" }),
+        ).not.toBeInTheDocument();
+      } else {
+        expect(
+          screen.getByRole("button", { name: "Etkinliği Bildir" }),
+        ).toBeEnabled();
+      }
     },
   );
 

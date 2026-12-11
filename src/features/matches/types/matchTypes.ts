@@ -58,15 +58,22 @@ export interface CreateEventReportRequestDto {
 
 /**
  * `POST /api/v1/events/{id}/reports` sunucu yanıt DTO'su.
+ *
+ * Not (Jackson Serileştirmesi):
+ * - Backend'deki `boolean isVerifiedBuyer` alanı Lombok getter'ı üzerinden JSON çıktısına
+ *   `verifiedBuyer` adıyla serileşir. Yalnızca `verifiedBuyer: true` olan raporlar
+ *   5'lik otomatik `SUSPENDED` eşiğine sayılır.
  */
 export interface EventReportResponseDto {
   id: string;
   eventId: string;
   reporterId: string;
   reason: ReportReason;
-  description: string;
+  description: string | null;
   status: ReportStatus;
+  verifiedBuyer: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 /**

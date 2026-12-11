@@ -156,23 +156,47 @@ describe("matchesApi (MSW Sözleşme Testleri)", () => {
     });
   });
 
-  it("createEventReport korumalı ucu Authorization başlığıyla gönderir ve 409 Conflict hatasını iletir", async () => {
+  it("createEventReport başarılı 201 yanıtında verifiedBuyer dahil DTO döner ve 409 Conflict ('8000') hatasını iletir", async () => {
     let capturedAuth: string | null = null;
     let capturedBody: unknown = null;
+    let callCount = 0;
 
     server.use(
       http.post(
         `${TEST_API_BASE_URL}/api/v1/events/${SAMPLE_EVENT.id}/reports`,
         async ({ request }) => {
+          callCount += 1;
           capturedAuth = request.headers.get("Authorization");
           capturedBody = await request.json();
+
+          if (callCount === 1) {
+            return HttpResponse.json(
+              wrapControllerResponse(
+                {
+                  id: "77777777-7777-4777-8777-777777777777",
+                  eventId: SAMPLE_EVENT.id,
+                  reporterId: "44444444-4444-4444-8444-444444444444",
+                  reason: "FAKE_EVENT",
+                  description:
+                    "Bilet satış bilgileri kulüp duyurusu ile uyuşmuyor.",
+                  status: "PENDING",
+                  verifiedBuyer: true,
+                  createdAt: "2026-12-11T10:05:00",
+                  updatedAt: "2026-12-11T10:05:00",
+                },
+                201,
+              ),
+              { status: 201 },
+            );
+          }
+
           return HttpResponse.json(
             {
               status: 409,
-              errorCode: "DUPLICATE_EVENT_REPORT",
-              message: "Bu etkinlik için zaten şikayet bildiriminde bulundunuz.",
+              errorCode: "8000",
+              message: `You have already reported event with id '${SAMPLE_EVENT.id}'.`,
               path: `/api/v1/events/${SAMPLE_EVENT.id}/reports`,
-              timestamp: "2026-12-10T18:05:00",
+              timestamp: "2026-12-11T10:06:00",
             },
             { status: 409 },
           );
@@ -189,6 +213,19 @@ describe("matchesApi (MSW Sözleşme Testleri)", () => {
     });
     const api = createMatchesApi(client);
 
+    const created = await api.createEventReport(SAMPLE_EVENT.id, {
+      reason: "FAKE_EVENT",
+      description: "Bilet satış bilgileri kulüp duyurusu ile uyuşmuyor.",
+    });
+
+    expect(created.verifiedBuyer).toBe(true);
+    expect(created.status).toBe("PENDING");
+    expect(capturedAuth).toBe("Bearer fan-access-jwt");
+    expect(capturedBody).toEqual({
+      reason: "FAKE_EVENT",
+      description: "Bilet satış bilgileri kulüp duyurusu ile uyuşmuyor.",
+    });
+
     let caught: unknown;
     try {
       await api.createEventReport(SAMPLE_EVENT.id, {
@@ -199,12 +236,8 @@ describe("matchesApi (MSW Sözleşme Testleri)", () => {
       caught = error;
     }
 
-    expect(capturedAuth).toBe("Bearer fan-access-jwt");
-    expect(capturedBody).toEqual({
-      reason: "FAKE_EVENT",
-      description: "Bilet satış bilgileri kulüp duyurusu ile uyuşmuyor.",
-    });
     expect(caught).toBeInstanceOf(ApiClientError);
     expect((caught as ApiClientError).status).toBe(409);
+    expect((caught as ApiClientError).errorCode).toBe("8000");
   });
 });

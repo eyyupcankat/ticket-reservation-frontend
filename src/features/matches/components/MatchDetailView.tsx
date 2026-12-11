@@ -54,6 +54,7 @@ import {
 } from "../lib/matchMapper";
 import { isValidMatchId, parseMatchAttributes } from "../schemas/matchSchemas";
 import type { ShowcaseDemandLevel } from "../types/showcase";
+import { EventReportModal } from "./EventReportModal";
 
 export interface MatchDetailViewProps {
   /** Dinamik rota `[id]` parametresinden gelen maç UUID'si */
@@ -856,8 +857,13 @@ export function MatchDetailView({
                 dakika boyunca yalnızca sizin için kilitlenir.
               </p>
 
-              {secondaryActions && (
-                <div className="border-t border-line pt-4">
+              {(event.status !== "DRAFT" || secondaryActions) && (
+                <div className="space-y-3 border-t border-line pt-4">
+                  <EventReportModal
+                    eventId={event.id}
+                    eventName={event.name}
+                    eventStatus={event.status}
+                  />
                   {secondaryActions}
                 </div>
               )}

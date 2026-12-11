@@ -75,14 +75,14 @@ Bu aşamanın sonunda taraftarlar ana sayfada canlı Süper Lig maçlarını gö
 ---
 
 ### Görev 3.4: Topluluk Şikayet / Fraud Bildirimi (`POST /api/v1/events/{id}/reports`) & `SUSPENDED` Uyarı Bandı
-- [ ] 1. **Şikayet Şeması & Mutasyon Hook'u:**
+- [x] 1. **Şikayet Şeması & Mutasyon Hook'u:**
   - `src/features/matches/schemas/matchSchemas.ts` içine `eventReportSchema`: `reason` (`FAKE_EVENT` | `VENUE_MISMATCH` | `ORGANIZER_FRAUD` | `INAPPROPRIATE_CONTENT`) + `description` (zorunlu, trim, min 10 / max 1000 karakter).
   - `useCreateEventReportMutation`: `POST /api/v1/events/{id}/reports` çağrısı, başarıda `Toast` bildirimi ve `["events", "detail", id]` önbelleğinin invalidation'ı (5 doğrulanmış şikayette backend etkinliği otomatik `SUSPENDED` durumuna çekebilir).
-- [ ] 2. **`EventReportModal` & `SUSPENDED` Uyarı Bandı Entegrasyonu:**
+- [x] 2. **`EventReportModal` & `SUSPENDED` Uyarı Bandı Entegrasyonu:**
   - `src/features/matches/components/EventReportModal.tsx`: `/matches/[id]` detayında `"Etkinliği Bildir"` aksiyonu. Oturum açmamış ziyaretçide `/login?next=/matches/[id]` yönlendirmesi; `USER`/`ADMIN` oturumunda `Modal` içinde `ReportReason` Türkçe etiket seçimi + açıklama formu + `isPending` çift tık kilidi.
   - Hata eşlemeleri: `409 Conflict` (mükerrer şikayet), `403 Forbidden` (bu etkinlik için doğrulanmış biletiniz bulunmuyor), `429 Too Many Requests` ve alan bazlı `400` hatalarının açık `Alert` / input hatası olarak gösterimi.
   - `MatchDetailView` tepesinde `event.status === "SUSPENDED"` iken kapatılamayan kırmızı `Alert variant="error"` uyarı bandı + koltuk seçim aksiyonunun kilitlenmesi.
-- [ ] 3. **TDD Doğrulama & Aşama 3 Finalizasyonu:**
+- [x] 3. **TDD Doğrulama & Aşama 3 Finalizasyonu:**
   - `EventReportModal.test.tsx` (anonim yönlendirme, başarılı bildirim, `403`, `409`, `429`, Zod doğrulama, `SUSPENDED` uyarı bandı).
   - `npm run typecheck && npm run lint && npm test && npm run build` 0 hata + canlı Chrome doğrulaması + `PROGRESS.md` `3.1 – 3.4` işaretlemesi + `feat/stage-03-matches-venues` → `main` merge.
 

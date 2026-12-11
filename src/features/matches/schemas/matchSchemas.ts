@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getClubColors } from "@/shared/lib/stadiumCatalog";
-import type { EventResponseDto } from "@/shared/types";
+import type { EventResponseDto, ReportReason } from "@/shared/types";
 import type { ParsedMatchAttributes } from "../types/matchTypes";
 
 const DEFAULT_LEAGUE_NAME = "Trendyol Süper Lig";
@@ -278,3 +278,86 @@ export function parseMatchAttributes(
     isStructured: false,
   };
 }
+
+/** Backend `ReportReason` enum'u ile birebir hizalı şikayet nedenleri. */
+export const REPORT_REASON_VALUES = [
+  "FAKE_EVENT",
+  "VENUE_MISMATCH",
+  "ORGANIZER_FRAUD",
+  "INAPPROPRIATE_CONTENT",
+  "OTHER",
+] as const satisfies readonly ReportReason[];
+
+export const REPORT_DESCRIPTION_MIN_LENGTH = 10;
+export const REPORT_DESCRIPTION_MAX_LENGTH = 1000;
+
+export interface ReportReasonOption {
+  value: ReportReason;
+  label: string;
+  description: string;
+}
+
+/**
+ * `EventReportModal` radyo kartları için kullanıcı dostu Türkçe şikayet nedenleri.
+ */
+export const REPORT_REASON_OPTIONS: readonly ReportReasonOption[] = [
+  {
+    value: "FAKE_EVENT",
+    label: "Sahte veya Gerçek Dışı Maç",
+    description:
+      "Karşılaşma resmi fikstürde yer almıyor veya bilet satışı gerçeği yansıtmıyor.",
+  },
+  {
+    value: "VENUE_MISMATCH",
+    label: "Hatalı Stadyum / Konum Bilgisi",
+    description:
+      "Belirtilen stadyum, şehir veya tarih bilgisi kulüp/federasyon duyurusuyla uyuşmuyor.",
+  },
+  {
+    value: "ORGANIZER_FRAUD",
+    label: "Organizatör Dolandırıcılığı Şüphesi",
+    description:
+      "Yetkisiz bilet satışı, yanıltıcı fiyatlandırma veya güven sarsıcı organizatör davranışı.",
+  },
+  {
+    value: "INAPPROPRIATE_CONTENT",
+    label: "Uygunsuz veya Yanıltıcı İçerik",
+    description:
+      "Maç başlığı, kurallar veya açıklama metni topluluk kurallarına aykırı içerik barındırıyor.",
+  },
+  {
+    value: "OTHER",
+    label: "Diğer Güvenlik Bildirimi",
+    description:
+      "Yukarıdaki başlıklar dışında kalan ve moderasyon incelemesi gerektiren bir durum var.",
+  },
+];
+
+/**
+ * Topluluk şikayet / fraud bildirimi (`POST /api/v1/events/{id}/reports`) Zod şeması.
+ *
+ * Spring Boot Karşılığı & İş Kuralları:
+ * - Backend DTO (`EventReportCreateRequestDto`) `reason` (`@NotNull`) ve `description`
+ *   (`@Size(max = 1000)`) alanlarını denetler.
+ * - Frontend tarafında nitelikli moderasyon kaydı üretmek ve boş/anlamsız raporları
+ *   engellemek için `description` alanı da `.trim()` sonrası en az 10, en fazla 1000
+ *   karakter olacak şekilde zorunlu tutulur.
+ */
+export const eventReportSchema = z.object({
+  reason: z.enum(REPORT_REASON_VALUES, {
+    error: "Lütfen bir bildirim nedeni seçin.",
+  }),
+  description: z
+    .string()
+    .trim()
+    .min(
+      REPORT_DESCRIPTION_MIN_LENGTH,
+      `Açıklama en az ${REPORT_DESCRIPTION_MIN_LENGTH} karakter olmalıdır.`,
+    )
+    .max(
+      REPORT_DESCRIPTION_MAX_LENGTH,
+      `Açıklama en fazla ${REPORT_DESCRIPTION_MAX_LENGTH} karakter olabilir.`,
+    ),
+});
+
+export type EventReportFormValues = z.infer<typeof eventReportSchema>;

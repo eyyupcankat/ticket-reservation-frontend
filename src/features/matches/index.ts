@@ -12,6 +12,10 @@ export {
   type MatchesApi,
 } from "./api/matchesApi";
 export {
+  EventReportModal,
+  type EventReportModalProps,
+} from "./components/EventReportModal";
+export {
   FixtureRowList,
   type FixtureRowListProps,
 } from "./components/FixtureRowList";
@@ -25,6 +29,10 @@ export {
   MatchdayHero,
   type MatchdayHeroProps,
 } from "./components/MatchdayHero";
+export {
+  useCreateEventReportMutation,
+  type CreateEventReportVariables,
+} from "./hooks/useMatchesMutations";
 export {
   matchesQueryKeys,
   useAvailableSeatCountQuery,
@@ -63,13 +71,20 @@ export {
   availableSeatCountResponseSchema,
   deriveTeamCode,
   eventMetadataSchema,
+  eventReportSchema,
   isDerbyMatch,
   isValidMatchId,
   matchIdSchema,
   parseAvailableSeatCount,
   parseMatchAttributes,
+  REPORT_DESCRIPTION_MAX_LENGTH,
+  REPORT_DESCRIPTION_MIN_LENGTH,
+  REPORT_REASON_OPTIONS,
+  REPORT_REASON_VALUES,
   splitEventNameIntoTeams,
   superLigMatchAttributesSchema,
+  type EventReportFormValues,
+  type ReportReasonOption,
 } from "./schemas/matchSchemas";
 export type {
   AvailableSeatCountResponse,
