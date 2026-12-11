@@ -58,11 +58,11 @@ Bu aşamada taraftarların Trendyol Süper Lig maçları için **50.000+ koltukl
 ---
 
 ### Görev 4.3: Zoom 1 — İnteraktif Stadyum & Tribün Haritası (`SVG`)
-- [ ] 1. **SVG Stadyum Haritası (`src/features/stadium-map/components/StadiumOverviewSvg.tsx`):**
+- [x] 1. **SVG Stadyum Haritası (`src/features/stadium-map/components/StadiumOverviewSvg.tsx`):**
   - Ortada saha çizgileri (`pitch`) ve etrafında Kuzey/Güney/Doğu/Batı tribün blok poligonları.
   - Her blok poligonu için hover/focus önizleme kartı (blok adı, fiyat aralığı `tabular-data`, kalan koltuk / toplam kapasite, doluluk durumu).
   - Tam klavye erişilebilirliği (`role="button"`, `tabIndex={0}`, `Enter`/`Space` ile blok seçimi, `aria-label`) + ekran okuyucular ve mobil kullanıcılar için eşlenik erişilebilir blok seçim listesi.
-- [ ] 2. **TDD Doğrulama (`Vitest + RTL`):**
+- [x] 2. **TDD Doğrulama (`Vitest + RTL`):**
   - `StadiumOverviewSvg.test.tsx` (blok tıklama, klavye Enter/Space seçimi, hover/focus önizleme bilgisi, sıfır müsaitlikte blok durumu).
 
 ---

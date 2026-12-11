@@ -116,3 +116,14 @@ export {
   type SelectedSeatTarget,
   type StadiumMapStoreState,
 } from "./store/useStadiumMapStore";
+
+export {
+  StadiumOverviewSvg,
+  type BlockAvailabilitySummary,
+  type StadiumOverviewSvgProps,
+} from "./components/StadiumOverviewSvg";
+
+export {
+  MatchSeatsView,
+  type MatchSeatsViewProps,
+} from "./components/MatchSeatsView";
