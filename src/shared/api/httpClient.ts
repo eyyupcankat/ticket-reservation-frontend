@@ -1,5 +1,16 @@
-import type { AuthResponseDto, ControllerResponse } from "@/shared/types";
-import { ApiClientError, isApiErrorPayload } from "./apiError";
+import type { ControllerResponse } from "@/shared/types";
+import { ApiClientError } from "./apiError";
+import {
+  createRefreshCoordinator,
+  DEFAULT_API_BASE_URL,
+  DEFAULT_REFRESH_PATH,
+  defaultRefreshCoordinator,
+  isAbortError,
+  normalizeBaseUrl,
+  normalizePath,
+  parseHttpErrorResponse,
+  type RefreshCoordinator,
+} from "./refreshCoordinator";
 import { defaultTokenStorage, type TokenStorage } from "./tokenStorage";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -33,6 +44,8 @@ export interface HttpClientConfig {
   onAuthFailure?: () => void;
   /** Token yenileme uç noktası (varsayılan: `/api/v1/auth/refresh`) */
   refreshPath?: string;
+  /** REST ve GraphQL istemcileri arasında paylaşılan Single-Flight Refresh koordinatörü */
+  refreshCoordinator?: RefreshCoordinator;
 }
 
 export interface HttpClient {
@@ -69,34 +82,12 @@ export interface HttpClient {
   setAuthFailureHandler(handler: (() => void) | undefined): void;
 }
 
-const DEFAULT_API_BASE_URL = "http://localhost:8080";
-const DEFAULT_REFRESH_PATH = "/api/v1/auth/refresh";
-
-/**
- * Bu uçlardan dönen `401` yanıtları hatalı kimlik bilgisi, geçersiz refresh token veya
- * kasıtlı çıkış anlamına gelir; asla otomatik token yenileme döngüsüne sokulmamalıdır.
- *
- * Neden `/api/v1/auth/logout` hariç tutuldu?
- * - Çıkış isteği zaten gövdede aktif `refreshToken` taşır; `401` durumunda otomatik
- *   refresh tetiklenirse token rotate edilip gövdedeki `refreshToken` geçersizleşir veya
- *   kasıtlı çıkış sırasında `onAuthFailure()` ("Oturum Süresi Doldu") uyarısı tetiklenir.
- * - `/api/v1/auth/logout-all` ise bilerek hariç tutulmaz; süresi dolmuş access token
- *   Single-Flight refresh ile kurtarılıp sunucudaki tüm cihaz oturumları iptal edilebilir.
- */
 const AUTH_EXCLUDED_PATHS = new Set<string>([
   "/api/v1/auth/login",
   "/api/v1/auth/register",
   "/api/v1/auth/refresh",
   "/api/v1/auth/logout",
 ]);
-
-function normalizeBaseUrl(rawUrl: string): string {
-  return rawUrl.endsWith("/") ? rawUrl.slice(0, -1) : rawUrl;
-}
-
-function normalizePath(path: string): string {
-  return path.startsWith("/") ? path : `/${path}`;
-}
 
 function extractPathname(path: string): string {
   const normalized = normalizePath(path);
@@ -134,49 +125,6 @@ function isControllerResponseEnvelope<T>(
   );
 }
 
-function isAuthResponseDto(value: unknown): value is AuthResponseDto {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.accessToken === "string" &&
-    candidate.accessToken.length > 0 &&
-    typeof candidate.refreshToken === "string" &&
-    candidate.refreshToken.length > 0
-  );
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}
-
-async function parseErrorResponse(
-  response: Response,
-  path: string,
-): Promise<ApiClientError> {
-  let parsed: unknown = null;
-
-  try {
-    parsed = await response.json();
-  } catch {
-    // Proxy/Gateway kaynaklı JSON dışı (HTML/boş) hata yanıtlarında sessizce fallback'e geç
-    parsed = null;
-  }
-
-  if (isApiErrorPayload(parsed)) {
-    return ApiClientError.fromApiError(parsed);
-  }
-
-  return new ApiClientError({
-    status: response.status,
-    errorCode: `HTTP_${response.status}`,
-    rawMessage: response.statusText || "HTTP isteği başarısız oldu.",
-    path,
-  });
-}
-
 /**
  * Uygulama geneli merkezi HTTP istemcisi fabrikası.
  *
@@ -202,93 +150,14 @@ export function createHttpClient(config: HttpClientConfig = {}): HttpClient {
   );
   const tokenStorage = config.tokenStorage ?? defaultTokenStorage;
   const refreshPath = normalizePath(config.refreshPath ?? DEFAULT_REFRESH_PATH);
-  let onAuthFailure = config.onAuthFailure;
-
-  // Eşzamanlı 401 fırtınasında tek bir refresh isteği yürütmek için paylaşılan in-flight kilit
-  let inFlightRefresh: Promise<string> | null = null;
-
-  function triggerAuthFailure(): void {
-    tokenStorage.clearTokens();
-    onAuthFailure?.();
-  }
-
-  async function refreshAccessTokenSingleFlight(): Promise<string> {
-    if (inFlightRefresh) {
-      return inFlightRefresh;
-    }
-
-    inFlightRefresh = (async () => {
-      const refreshToken = tokenStorage.getRefreshToken();
-      if (!refreshToken) {
-        triggerAuthFailure();
-        throw new ApiClientError({
-          status: 401,
-          errorCode: "UNAUTHORIZED",
-          rawMessage: "Oturum yenileme anahtarı bulunamadı.",
-          path: refreshPath,
-        });
-      }
-
-      let response: Response;
-      try {
-        response = await fetch(`${baseUrl}${refreshPath}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
-      } catch (error: unknown) {
-        triggerAuthFailure();
-        throw ApiClientError.network(refreshPath, error);
-      }
-
-      if (!response.ok) {
-        const apiError = await parseErrorResponse(response, refreshPath);
-        triggerAuthFailure();
-        throw apiError;
-      }
-
-      let parsed: unknown;
-      try {
-        parsed = await response.json();
-      } catch (error: unknown) {
-        triggerAuthFailure();
-        throw new ApiClientError({
-          status: 401,
-          errorCode: "INVALID_REFRESH_RESPONSE",
-          rawMessage: "Token yenileme yanıtı okunamadı.",
-          path: refreshPath,
-          cause: error,
-        });
-      }
-
-      if (
-        !isControllerResponseEnvelope<unknown>(parsed) ||
-        !isAuthResponseDto(parsed.payload)
-      ) {
-        triggerAuthFailure();
-        throw new ApiClientError({
-          status: 401,
-          errorCode: "INVALID_REFRESH_RESPONSE",
-          rawMessage: "Token yenileme yanıtı beklenen sözleşmeye uymuyor.",
-          path: refreshPath,
-        });
-      }
-
-      tokenStorage.setTokens({
-        accessToken: parsed.payload.accessToken,
-        refreshToken: parsed.payload.refreshToken,
-      });
-
-      return parsed.payload.accessToken;
-    })().finally(() => {
-      inFlightRefresh = null;
+  const refreshCoordinator =
+    config.refreshCoordinator ??
+    createRefreshCoordinator({
+      baseUrl,
+      tokenStorage,
+      onAuthFailure: config.onAuthFailure,
+      refreshPath,
     });
-
-    return inFlightRefresh;
-  }
 
   async function executeRequest<T>(
     path: string,
@@ -342,12 +211,12 @@ export function createHttpClient(config: HttpClientConfig = {}): HttpClient {
       normalizedPathname !== refreshPath;
 
     if (canAttemptRefresh) {
-      await refreshAccessTokenSingleFlight();
+      await refreshCoordinator.refreshAccessTokenSingleFlight();
       return executeRequest<T>(path, options, true);
     }
 
     if (!response.ok) {
-      throw await parseErrorResponse(response, normalizedPathname);
+      throw await parseHttpErrorResponse(response, normalizedPathname);
     }
 
     if (response.status === 204) {
@@ -417,10 +286,12 @@ export function createHttpClient(config: HttpClientConfig = {}): HttpClient {
         false,
       ),
     setAuthFailureHandler: (handler) => {
-      onAuthFailure = handler;
+      refreshCoordinator.setAuthFailureHandler(handler);
     },
   };
 }
 
 /** Uygulama genelinde kullanılan paylaşımlı merkezi HTTP istemcisi. */
-export const httpClient: HttpClient = createHttpClient();
+export const httpClient: HttpClient = createHttpClient({
+  refreshCoordinator: defaultRefreshCoordinator,
+});

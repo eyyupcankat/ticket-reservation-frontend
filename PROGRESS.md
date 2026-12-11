@@ -122,7 +122,7 @@ ticket-reservation-frontend/
 
 ### 🎯 AŞAMA 4: İnteraktif Stadyum Haritası, GraphQL & Stadium Builder
 * [x] **4.1 Stadyum Şeması (Zod), `seatCode` Parser & Geometri Motoru:** MongoDB `layoutJson` için katı Zod şeması (`sections -> blocks -> rows -> seats`), `{sectionCode}-{rowLabel}-{seatNo}` üretim/ayrıştırma yardımcıları ve `POST /api/v1/seats/bulk` dönüştürücüsü + birim testleri.
-* [ ] **4.2 GraphQL İstemcisi & Blok Bazlı Sorgu Hook'ları (Backend 6.9 Sözleşmesi):** `/graphql` istemcisi, `venueSeatMap(venueId, block)` ve sayfalanmış `eventSeats(eventId, block, status, page, size)` sorguları, GraphQL error extension (`FORBIDDEN`/`NOT_FOUND`) yönetimi + MSW GraphQL testleri.
+* [x] **4.2 GraphQL İstemcisi & Blok Bazlı Sorgu Hook'ları (Backend 6.9 Sözleşmesi):** `/graphql` istemcisi, `venueSeatMap(venueId, block)` ve sayfalanmış `eventSeats(eventId, block, status, page, size)` sorguları, GraphQL error extension (`FORBIDDEN`/`NOT_FOUND`) yönetimi + MSW GraphQL testleri.
 * [ ] **4.3 Zoom 1 — İnteraktif Stadyum & Tribün Haritası (SVG):** Kuzey/Güney/Doğu/Batı tribünleri ve blok poligonlarının çizimi, blok hover önizlemesi (fiyat aralığı & müsaitlik), klavye erişilebilirliği + testleri.
 * [ ] **4.4 Zoom 2 — Blok İçi Koltuk Seçim Motoru (`react-konva` Canvas):** `dynamic(..., { ssr: false })` izolasyonu, zoom/pan, 500-1.500 koltuğun `AVAILABLE`/`LOCKED`/`SOLD`/`BLOCKED` durumlarıyla (renk + desen/ikon) çizimi, periyodik tazeleme ve seçim özeti paneli + testleri.
 * [ ] **4.5 Stadyum Editörü (Stadium Builder — Organizatör/Admin):** Tribün/blok oluşturma, poligon çizme veya hazır Süper Lig stadyum şablonu yükleme, sıra×koltuk otomatik üretici, canlı önizleme ve `PUT /api/v1/venues/{id}/seat-map` kaydı + testleri.

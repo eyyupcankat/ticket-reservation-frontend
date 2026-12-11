@@ -43,16 +43,16 @@ Bu aşamada taraftarların Trendyol Süper Lig maçları için **50.000+ koltukl
 ---
 
 ### Görev 4.2: GraphQL İstemcisi, DIP Veri Adaptörü (`StadiumMapDataSource`) & SeatMap API/Hook Katmanı
-- [ ] 1. **Paylaşılan GraphQL İstemcisi (`src/shared/api/graphqlClient.ts`):**
+- [x] 1. **Paylaşılan GraphQL İstemcisi (`src/shared/api/graphqlClient.ts`):**
   - `GraphQlClientError`: `errors[].extensions` (`code`, `httpStatus`, `classification`: `FORBIDDEN`, `UNAUTHORIZED`, `NOT_FOUND`, `BAD_REQUEST`) ayrıştırması; stack trace sızdırmayan fail-secure hata eşlemesi.
   - `httpClient` token deposu ve `Authorization: Bearer <token>` + `401` Single-Flight Refresh entegrasyonu.
-- [ ] 2. **DIP Veri Kaynağı & REST SeatMap İstemcisi (`src/features/stadium-map/api/`):**
+- [x] 2. **DIP Veri Kaynağı & REST SeatMap İstemcisi (`src/features/stadium-map/api/`):**
   - `venueSeatMapApi.ts`: `getVenueSeatMap(venueId, signal)`, `upsertVenueSeatMap(venueId, layoutJson)`, `deleteVenueSeatMap(venueId)`, `generateBulkSeats(payload)` (`POST /api/v1/seats/bulk`), `getEventSeatsPage(params, signal)` (`GET /api/v1/seats`).
   - `stadiumMapDataSource.ts`: `StadiumMapDataSource` arayüzü + `createGraphQlStadiumMapDataSource()` (`venueSeatMap(venueId, block)` & `eventSeats(eventId, status, block, page, size)`) + `createRestStadiumMapDataSource()` (canlı REST uçları üzerinden tüm koltuk sayfalarını çekip `parseSeatCode` ile blok bazında filtreleme).
-- [ ] 3. **TanStack Query Hook'ları & Zustand UI Store:**
+- [x] 3. **TanStack Query Hook'ları & Zustand UI Store:**
   - `useStadiumMapQueries.ts`: `useVenueSeatMapQuery(venueId)`, `useBlockSeatsQuery(eventId, blockCode)` (canlı koltuk durumları + 15 sn polling), `useSaveVenueSeatMapMutation(venueId)`, `useGenerateBulkSeatsMutation()`.
   - `useStadiumMapStore.ts`: `selectedBlockCode`, `selectedSeatId`, `zoomLevel`, `panOffset`, `resetSelection()`.
-- [ ] 4. **TDD Doğrulama (`Vitest + MSW`):**
+- [x] 4. **TDD Doğrulama (`Vitest + MSW`):**
   - `graphqlClient.test.ts` (başarılı sorgu, `FORBIDDEN` / `NOT_FOUND` extension hataları, ağ kopması) ve `stadiumMapDataSource.test.ts` (GraphQL + REST fallback + MSW entegrasyon testleri).
 
 ---

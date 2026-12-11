@@ -68,3 +68,51 @@ export {
   type StadiumTemplateId,
   type StadiumTemplateSummary,
 } from "./lib/stadiumTemplates";
+
+export {
+  createVenueSeatMapApi,
+  deleteVenueSeatMap,
+  generateBulkSeats,
+  getEventSeatsPage,
+  getVenueSeatMap,
+  upsertVenueSeatMap,
+  venueSeatMapApi,
+  type EventSeatsQueryParams,
+  type VenueSeatMapApi,
+} from "./api/venueSeatMapApi";
+
+export {
+  createDefaultStadiumMapDataSource,
+  createGraphQlStadiumMapDataSource,
+  createRestStadiumMapDataSource,
+  isGraphQlEnabled,
+  isSeatMapNotFoundError,
+  stadiumMapDataSource,
+  type BlockSeatsQueryParams,
+  type RestDataSourceOptions,
+  type StadiumMapDataSource,
+  type VenueSeatMapData,
+} from "./api/stadiumMapDataSource";
+
+export {
+  DEFAULT_BLOCK_SEATS_POLL_INTERVAL_MS,
+  stadiumMapQueryKeys,
+  useBlockSeatsQuery,
+  useGenerateBulkSeatsMutation,
+  useSaveVenueSeatMapMutation,
+  useVenueSeatMapQuery,
+  type UseBlockSeatsQueryOptions,
+  type UseVenueSeatMapQueryOptions,
+} from "./hooks/useStadiumMapQueries";
+
+export {
+  DEFAULT_ZOOM_LEVEL,
+  MAX_ZOOM_LEVEL,
+  MIN_ZOOM_LEVEL,
+  ZOOM_STEP,
+  createStadiumMapStore,
+  useStadiumMapStore,
+  type PanOffset,
+  type SelectedSeatTarget,
+  type StadiumMapStoreState,
+} from "./store/useStadiumMapStore";
