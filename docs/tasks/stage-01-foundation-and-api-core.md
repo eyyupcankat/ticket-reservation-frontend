@@ -16,7 +16,7 @@ Bu aşama, frontend ekosisteminin **Spring Boot'taki Aşama 1 + Aşama 2.1 (Orta
 
 ### Görev 1.1: Next.js Proje Kurulumu, Strict TypeScript & Ortam Şablonu
 - [x] 1. **WSL 2 Terminal ile Proje Başlatma & Git Kurulumu:**
-  - `/home/eyyup/ticket-reservation-frontend` içinde Git reposunun başlatılması (`git init`, `main` dalı) ve `feat/stage-01-foundation` dalının açılması.
+  - `ticket-reservation-frontend` içinde Git reposunun başlatılması (`git init`, `main` dalı) ve `feat/stage-01-foundation` dalının açılması.
   - Next.js (App Router, TypeScript, Tailwind CSS, ESLint, `src/` dizini, `@/*` import alias) kurulumu.
 - [x] 2. **Konfigürasyon Sertleştirme:**
   - `tsconfig.json`: `"strict": true`, `"noUncheckedIndexedAccess": true` (dizi erişimlerinde `undefined` güvenliği).
