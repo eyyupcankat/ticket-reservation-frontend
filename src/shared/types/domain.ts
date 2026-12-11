@@ -81,8 +81,14 @@ export interface VenueResponseDto {
   updatedAt: string;
 }
 
+export interface VenueSeatMapRequestDto {
+  /** MongoDB'ye kaydedilecek Zod ile doğrulanmış kroki JSON string'i */
+  layoutJson: string;
+}
+
 export interface VenueSeatMapResponseDto {
-  id: string;
+  /** Backend JSON yanıtında MongoDB _id dışarı verilmez (opsiyonel) */
+  id?: string;
   venueId: string;
   /** MongoDB'den gelen ham kroki JSON'ı; render öncesi Zod şemasıyla doğrulanır */
   layoutJson: string;
@@ -136,6 +142,42 @@ export interface SeatResponseDto {
   lockedBy: string | null;
   /** ISO-8601 Instant — 10 dk koltuk kilidi geri sayımının tek kaynağı */
   lockExpiresAt: string | null;
+}
+
+export interface SeatRowSpecDto {
+  /** Opsiyonel sıra etiketi; boş bırakılırsa backend `getRowLetter(1->A, 26->Z, 27->AA)` üretir */
+  rowLabel?: string;
+  /** Sıradaki koltuk sayısı (`@Min(1)`) */
+  seatCount: number;
+  /** Opsiyonel satır bazlı fiyat geçersiz kılma (`>= 0`) */
+  price?: number;
+}
+
+export interface SeatSectionSpecDto {
+  /** Blok/tribün kodu (`@NotBlank`, örn: `KUZEY-101`) */
+  sectionCode: string;
+  /** Özel sıra listesi; doluysa `rowCount`/`seatsPerRow` yerine kullanılır */
+  rows?: SeatRowSpecDto[];
+  /** Sıra sayısı (`@Min(0)`); `0` veya `undefined` ise sırasız Genel Giriş (`{sectionCode}-{s}`) */
+  rowCount?: number;
+  /** Sıra başına koltuk veya GA toplam koltuk sayısı (`@Min(1)`) */
+  seatsPerRow?: number;
+  /** Blok taban fiyatı (`@NotNull @DecimalMin("0.0")`) */
+  price: number;
+}
+
+export interface SeatBulkCreateRequestDto {
+  eventId: string;
+  totalSeats?: number;
+  basePrice?: number;
+  seatCodePrefix?: string;
+  sections?: SeatSectionSpecDto[];
+}
+
+export interface SeatBulkCreateResponseDto {
+  eventId: string;
+  generatedCount: number;
+  message: string;
 }
 
 export interface TicketResponseDto {

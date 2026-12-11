@@ -229,6 +229,19 @@ const ERROR_CODE_MESSAGES: Readonly<Record<string, string>> = {
   "8000": "Bu karşılaşma için daha önce bildirimde bulundunuz.",
   REPORT_NOT_FOUND: "Aradığınız şikayet kaydı bulunamadı.",
   "8001": "Aradığınız şikayet kaydı bulunamadı.",
+  VENUE_NOT_FOUND: "Aradığınız stadyum bulunamadı.",
+  "6000": "Aradığınız stadyum bulunamadı.",
+  VENUE_SEAT_MAP_NOT_FOUND:
+    "Bu stadyum için henüz bir oturma krokisi tanımlanmamış.",
+  "6001": "Bu stadyum için henüz bir oturma krokisi tanımlanmamış.",
+  SEATS_ALREADY_GENERATED: "Bu karşılaşma için koltuklar daha önce oluşturulmuş.",
+  "4006": "Bu karşılaşma için koltuklar daha önce oluşturulmuş.",
+  VENUE_CAPACITY_EXCEEDED:
+    "Üretilmek istenen koltuk sayısı stadyum kapasitesini aşıyor.",
+  "4007": "Üretilmek istenen koltuk sayısı stadyum kapasitesini aşıyor.",
+  INVALID_SEAT_MAP_LAYOUT:
+    "Stadyum krokisi geçersiz veya bozuk biçimde; harita yüklenemedi.",
+  GRAPHQL_ERROR: "Sunucudan veri alınırken bir GraphQL hatası oluştu.",
   NETWORK_ERROR:
     "Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.",
 };

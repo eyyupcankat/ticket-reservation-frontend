@@ -19,7 +19,11 @@ export type {
   ReportReason,
   ReportStatus,
   Role,
+  SeatBulkCreateRequestDto,
+  SeatBulkCreateResponseDto,
   SeatResponseDto,
+  SeatRowSpecDto,
+  SeatSectionSpecDto,
   SeatStatus,
   SubMerchantType,
   SuperLigMatchAttributes,
@@ -27,5 +31,6 @@ export type {
   TicketStatus,
   UserResponseDto,
   VenueResponseDto,
+  VenueSeatMapRequestDto,
   VenueSeatMapResponseDto,
 } from "./domain";
